@@ -358,21 +358,31 @@ export class TimeCalculator extends BaseCalculator {
         const primEl = document.getElementById('timeDurationPrimary');
         const decEl = document.getElementById('timeDurationDecimal');
         const minEl = document.getElementById('timeDurationMinutes');
+        const secEl = document.getElementById('timeDurationSeconds');
 
-        if (primEl) primEl.textContent = `${h} hrs ${m} mins ${s} secs`;
-        if (decEl) decEl.textContent = `${decimalHrs} Hours`;
-        if (minEl) minEl.textContent = `${totalMins.toLocaleString()} Minutes`;
+        if (primEl) primEl.textContent = `${h}h ${m}m ${String(s).padStart(2, '0')}s`;
+        if (decEl) decEl.textContent = `${decimalHrs} hrs`;
+        if (minEl) minEl.textContent = `${totalMins.toLocaleString()} mins`;
+        if (secEl) secEl.textContent = `${netSec.toLocaleString()} sec`;
     }
 
     calculateMath() {
         this.playFeedback(600);
-        const t1El = document.getElementById('timeMath1');
-        const t2El = document.getElementById('timeMath2');
+        const h1El = document.getElementById('t1Hours');
+        const m1El = document.getElementById('t1Mins');
+        const s1El = document.getElementById('t1Secs');
+        const h2El = document.getElementById('t2Hours');
+        const m2El = document.getElementById('t2Mins');
+        const s2El = document.getElementById('t2Secs');
         const opEl = document.getElementById('timeMathOp');
-        if (!t1El || !t2El || !opEl) return;
+        if (!h1El || !h2El || !opEl) return;
 
-        const [t1H = 0, t1M = 0, t1S = 0] = t1El.value.split(':').map(Number);
-        const [t2H = 0, t2M = 0, t2S = 0] = t2El.value.split(':').map(Number);
+        const t1H = parseInt(h1El.value, 10) || 0;
+        const t1M = parseInt(m1El?.value, 10) || 0;
+        const t1S = parseInt(s1El?.value, 10) || 0;
+        const t2H = parseInt(h2El.value, 10) || 0;
+        const t2M = parseInt(m2El?.value, 10) || 0;
+        const t2S = parseInt(s2El?.value, 10) || 0;
         const op = opEl.value;
 
         const sec1 = t1H * 3600 + t1M * 60 + t1S;
@@ -391,7 +401,7 @@ export class TimeCalculator extends BaseCalculator {
         const sResEl = document.getElementById('timeMathSecs');
         const mResEl = document.getElementById('timeMathMins');
 
-        if (resEl) resEl.textContent = `${prefix}${h}h ${m}m ${s}s`;
+        if (resEl) resEl.textContent = `${prefix}${h}h ${m}m ${String(s).padStart(2, '0')}s`;
         if (sResEl) sResEl.textContent = `${prefix}${resSec.toLocaleString()} s`;
         if (mResEl) mResEl.textContent = `${prefix}${(resSec / 60).toFixed(2)} m`;
     }
@@ -539,6 +549,7 @@ export class TimeCalculator extends BaseCalculator {
         if (!dtInp || !dtInp.value) return;
 
         const d = new Date(dtInp.value);
+        if (isNaN(d.getTime())) return;
         const epochSec = Math.floor(d.getTime() / 1000);
         const primEl = document.getElementById('epochResultPrimary');
         const secEl = document.getElementById('epochResultSecondary');

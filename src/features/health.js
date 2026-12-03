@@ -30,6 +30,23 @@ export class HealthCalculator extends BaseCalculator {
     }
 
     /**
+     * Attaches live listeners and runs initial calculation silently.
+     */
+    init() {
+        if (!this.isInitialized) {
+            this.markInitialized();
+            const inputIds = ['healthAge', 'healthHeightCm', 'healthHeightFt', 'healthHeightIn', 'healthWeightKg', 'healthWeightLbs'];
+            inputIds.forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => this.calculate(false));
+            });
+            document.querySelectorAll('input[name="healthGender"]').forEach(radio => {
+                radio.addEventListener('change', () => this.calculate(false));
+            });
+        }
+        this.calculate(false);
+    }
+
+    /**
      * Toggles between Metric and Imperial measurement systems.
      * @param {'metric'|'imperial'} unit
      */
@@ -50,15 +67,16 @@ export class HealthCalculator extends BaseCalculator {
         if (wmCard) wmCard.style.display = unit === 'metric' ? 'flex' : 'none';
         if (wiCard) wiCard.style.display = unit === 'imperial' ? 'flex' : 'none';
 
-        this.calculate();
+        this.calculate(false);
     }
 
     /**
      * Executes complete biometric calculations: BMI, category, gauge pointer,
      * healthy weight range, Mifflin-St Jeor BMR, and TDEE.
+     * @param {boolean} [withAudio=true]
      */
-    calculate() {
-        this.playFeedback(600);
+    calculate(withAudio = true) {
+        if (withAudio) this.playFeedback(600);
         const unit = state.health.unit;
         let heightM = 0;
         let weightKg = 0;
@@ -77,7 +95,7 @@ export class HealthCalculator extends BaseCalculator {
         }
 
         const age = getFloatVal('healthAge') || 25;
-        const gender = document.getElementById('healthGender')?.value || 'male';
+        const gender = document.querySelector('input[name="healthGender"]:checked')?.value || 'male';
 
         if (heightM <= 0 || weightKg <= 0) return;
 
@@ -86,45 +104,45 @@ export class HealthCalculator extends BaseCalculator {
         const bmiRounded = bmi.toFixed(1);
 
         // Classification according to WHO standards
-        let category = 'Normal';
+        let category = 'Normal Weight';
         let badgeClass = 'badge-normal';
         let gaugePct = 0;
 
         if (bmi < 18.5) {
             category = 'Underweight';
             badgeClass = 'badge-under';
-            gaugePct = Math.max(5, (bmi / 18.5) * 25);
+            gaugePct = Math.max(4, (bmi / 18.5) * 25);
         } else if (bmi < 25) {
-            category = 'Normal';
+            category = 'Normal Weight';
             badgeClass = 'badge-normal';
-            gaugePct = 25 + ((bmi - 18.5) / (24.9 - 18.5)) * 25;
+            gaugePct = 25 + ((bmi - 18.5) / (25 - 18.5)) * 25;
         } else if (bmi < 30) {
             category = 'Overweight';
             badgeClass = 'badge-over';
-            gaugePct = 50 + ((bmi - 25) / (29.9 - 25)) * 25;
+            gaugePct = 50 + ((bmi - 25) / (30 - 25)) * 25;
         } else {
             category = 'Obese';
             badgeClass = 'badge-obese';
-            gaugePct = Math.min(95, 75 + ((bmi - 30) / 10) * 20);
+            gaugePct = Math.min(96, 75 + ((bmi - 30) / 10) * 21);
         }
 
-        const valEl = document.getElementById('bmiPrimaryVal');
-        const badgeEl = document.getElementById('bmiStatusBadge');
-        const pointerEl = document.getElementById('bmiGaugePointer');
+        const valEl = document.getElementById('bmiValue');
+        const badgeEl = document.getElementById('bmiCategory');
+        const pointerEl = document.getElementById('bmiPointer');
 
         if (valEl) valEl.textContent = bmiRounded;
         if (badgeEl) {
             badgeEl.textContent = category;
-            badgeEl.className = `status-badge ${badgeClass}`;
+            badgeEl.className = `bmi-badge ${badgeClass}`;
         }
         if (pointerEl) {
-            pointerEl.style.left = `${gaugePct}%`;
+            pointerEl.style.left = `${gaugePct.toFixed(1)}%`;
         }
 
         // Healthy Weight Range: BMI 18.5 to 24.9
         const minHealthyKg = 18.5 * (heightM * heightM);
         const maxHealthyKg = 24.9 * (heightM * heightM);
-        const rangeEl = document.getElementById('bmiHealthyRange');
+        const rangeEl = document.getElementById('healthyRangeVal');
 
         if (rangeEl) {
             if (unit === 'metric') {

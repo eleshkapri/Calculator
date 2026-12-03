@@ -68,8 +68,8 @@ export class CalVerseFacade {
         // Standard & Scientific Keypad API
         this.inputVal = inputVal;
         this.inputFunc = inputFunc;
-        this.clear = clear;
-        this.backspace = backspace;
+        this.clear = (type) => (type === 'prog' ? ProgrammerEngine.clear() : clear(type));
+        this.backspace = (type) => (type === 'prog' ? ProgrammerEngine.backspace() : backspace(type));
         this.toggleSign = toggleSign;
         this.calculate = calculate;
         this.memClear = memClear;
@@ -110,6 +110,8 @@ export class CalVerseFacade {
         this.inputProgOp = (op) => ProgrammerEngine.inputOp(op);
         this.calculateProg = () => ProgrammerEngine.calculate();
         this.toggleProgSign = () => ProgrammerEngine.toggleSign();
+        this.clearProg = () => ProgrammerEngine.clear();
+        this.backspaceProg = () => ProgrammerEngine.backspace();
 
         // Health API
         this.setHealthUnit = (u) => HealthEngine.setUnit(u);
@@ -132,6 +134,9 @@ export class CalVerseFacade {
         this.calculateTimeMath = () => TimeEngine.calculateMath();
         this.convertEpochToDate = () => TimeEngine.convertEpochToDate();
         this.convertDateToEpoch = () => TimeEngine.convertDateToEpoch();
+        this.toggleStopwatch = () => TimeEngine.toggleStopwatch();
+        this.lapStopwatch = () => TimeEngine.lapStopwatch();
+        this.resetStopwatch = () => TimeEngine.resetStopwatch();
 
         // Constants API
         this.copyConstant = (val, name) => {
@@ -207,6 +212,8 @@ function boot() {
     try { initNavigation(); } catch (e) { console.error('Navigation init error:', e); }
     try { initKeyboard(); } catch (e) { console.error('Keyboard init error:', e); }
     try { FinancialEngine.init(); } catch (e) { console.error('Financial init error:', e); }
+    try { ProgrammerEngine.updateDisplay(); ProgrammerEngine.updateKeypadState(); } catch (e) { console.error('Programmer init error:', e); }
+    try { HealthEngine.init(); } catch (e) { console.error('Health init error:', e); }
     try { DiscountEngine.init(); } catch (e) { console.error('Discount init error:', e); }
     try { EquationEngine.init(); } catch (e) { console.error('Equation init error:', e); }
     try { StatisticsEngine.init(); } catch (e) { console.error('Statistics init error:', e); }

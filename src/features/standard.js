@@ -81,19 +81,30 @@ export class StandardCalculator extends BaseCalculator {
         const data = state[type];
         if (!data) return;
 
+        const op = typeof val === 'string' ? val.trim() : val;
+        const BINARY_OPS = ['+', '−', '×', '÷', '^', 'mod'];
+
         // If the expression was just evaluated (contains '='):
         if (data.expr && data.expr.includes('=')) {
-            if (['+', '−', '×', '÷', '^', '%'].includes(val)) {
+            if (BINARY_OPS.includes(op)) {
                 // Operator after equals: chain forward using previous computed answer
                 if (data.current === 'Error') data.current = '0';
-                data.expr = `${data.current} ${val} `;
+                data.expr = `${data.current} ${op} `;
+                data.waitingForNewNumber = true;
+                this.updateDisplay(type);
+                return;
+            } else if (op === '%') {
+                const curNum = parseFloat(data.current);
+                const pct = Number.isFinite(curNum) ? parseFloat((curNum / 100).toFixed(10)).toString() : '0';
+                data.expr = `${data.current}% =`;
+                data.current = pct;
                 data.waitingForNewNumber = true;
                 this.updateDisplay(type);
                 return;
             } else {
                 // New digit or constant after equals: reset expression line
                 data.expr = '';
-                if (val === '.') {
+                if (op === '.') {
                     data.current = '0.';
                     data.waitingForNewNumber = false;
                     this.updateDisplay(type);
@@ -102,47 +113,85 @@ export class StandardCalculator extends BaseCalculator {
             }
         }
 
-        if (['+', '−', '×', '÷', '^', '%'].includes(val)) {
+        if (BINARY_OPS.includes(op)) {
             if (data.current === 'Error') data.current = '0';
-            if (data.waitingForNewNumber && data.expr.trim().endsWith(')')) {
-                data.expr = data.expr.trim() + ` ${val} `;
+            const exprTrim = data.expr.trim();
+            if (data.waitingForNewNumber && exprTrim.endsWith(')')) {
+                data.expr = `${exprTrim} ${op} `;
+            } else if (data.waitingForNewNumber && data.current === '0' && /(?:\s[+\−×÷\^]|\smod)\s$/.test(data.expr)) {
+                // Replace trailing binary operator if user changes operator before entering next operand
+                data.expr = data.expr.replace(/(?:\s[+\−×÷\^]|\smod)\s$/, ` ${op} `);
             } else {
-                data.expr += `${data.current} ${val} `;
+                data.expr += `${data.current} ${op} `;
                 data.current = '0';
             }
             data.waitingForNewNumber = true;
-        } else if (val === '()' || val === '(' || val === ')') {
-            if (val === '()') {
-                const expr = data.expr || '';
-                const openCount = (expr.match(/\(/g) || []).length;
-                const closeCount = (expr.match(/\)/g) || []).length;
-                if (openCount > closeCount && !data.waitingForNewNumber && data.current !== '0') {
-                    data.expr += `${data.current}) `;
-                    data.current = '0';
-                    data.waitingForNewNumber = true;
-                } else {
-                    data.expr += (expr && !expr.endsWith(' ') ? ' ' : '') + '(';
-                    data.waitingForNewNumber = true;
-                }
-            } else {
-                data.expr += val;
+        } else if (op === '%') {
+            const curNum = parseFloat(data.current);
+            if (!Number.isFinite(curNum) || data.current === 'Error') {
+                data.current = '0';
+                this.updateDisplay(type);
+                return;
             }
-        } else if (val === '.') {
+            const exprTrim = (data.expr || '').trim();
+            const trailingOpMatch = exprTrim.match(/^(.*)\s([+\−×÷\^]|mod)$/);
+            let pctResult;
+            if (trailingOpMatch && (trailingOpMatch[2] === '+' || trailingOpMatch[2] === '−')) {
+                const leftVal = parseFloat(evaluateMath(trailingOpMatch[1], state.angleMode));
+                pctResult = Number.isFinite(leftVal) ? (leftVal * curNum) / 100 : curNum / 100;
+            } else {
+                pctResult = curNum / 100;
+            }
+            const formatted = Number.isFinite(pctResult) ? parseFloat(pctResult.toFixed(10)).toString() : 'Error';
+            if (!exprTrim) {
+                data.expr = `${data.current}% =`;
+                if (formatted !== 'Error') this.addHistory(`${data.current}%`, formatted);
+                data.waitingForNewNumber = true;
+            } else {
+                data.waitingForNewNumber = false;
+            }
+            data.current = formatted;
+        } else if (op === '()' || op === '(' || op === ')') {
+            const expr = data.expr || '';
+            const openCount = (expr.match(/\(/g) || []).length;
+            const closeCount = (expr.match(/\)/g) || []).length;
+
+            if (op === '(' || (op === '()' && !(openCount > closeCount && (!data.waitingForNewNumber || expr.trim().endsWith(')') || data.current !== '0')))) {
+                if (!data.waitingForNewNumber && data.current !== '0' && data.current !== 'Error') {
+                    data.expr += `${data.current} × (`;
+                    data.current = '0';
+                } else if (expr.trim().endsWith(')')) {
+                    data.expr = expr.trimEnd() + ' × (';
+                } else {
+                    data.expr += (expr && !expr.endsWith(' ') && !expr.endsWith('(') ? ' ' : '') + '(';
+                }
+                data.waitingForNewNumber = true;
+            } else if (openCount > closeCount) {
+                if (data.waitingForNewNumber && expr.trim().endsWith(')')) {
+                    data.expr = expr.trimEnd() + ')';
+                } else {
+                    const valToAppend = data.current === 'Error' ? '0' : data.current;
+                    data.expr += `${valToAppend})`;
+                    data.current = '0';
+                }
+                data.waitingForNewNumber = true;
+            }
+        } else if (op === '.') {
             if (data.waitingForNewNumber) {
                 data.current = '0.';
                 data.waitingForNewNumber = false;
             } else if (!data.current.includes('.')) {
                 data.current += '.';
             }
-        } else if (val === 'π') {
+        } else if (op === 'π') {
             data.current = Math.PI.toString();
             data.waitingForNewNumber = true;
-        } else if (val === 'e') {
+        } else if (op === 'e') {
             data.current = Math.E.toString();
             data.waitingForNewNumber = true;
         } else {
             // Numeric digit 0-9
-            if (data.current === '0' || data.waitingForNewNumber) {
+            if (data.current === '0' || data.current === 'Error' || data.waitingForNewNumber) {
                 data.current = val;
                 data.waitingForNewNumber = false;
             } else {
@@ -318,8 +367,9 @@ export class StandardCalculator extends BaseCalculator {
                 const record = state.history[idx];
                 const modeType = (state.currentMode === 'scientific') ? 'sci' : 'std';
                 if (record && state[modeType]) {
+                    state[modeType].expr = `${record.expr} =`;
                     state[modeType].current = record.result;
-                    state[modeType].waitingForNewNumber = false;
+                    state[modeType].waitingForNewNumber = true;
                     this.updateDisplay(modeType);
                     copyToClipboard(record.result);
                 }

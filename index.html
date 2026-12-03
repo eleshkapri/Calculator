@@ -22,7 +22,7 @@
     <meta name="twitter:title" content="CalVerse">
     <meta name="twitter:description" content="All-in-one calculator suite with 12+ modes. Works offline.">
     <meta name="twitter:image" content="https://calverse-esk.vercel.app/assets/icons/icon-512.png">
-    <link rel="manifest" href="manifest.json?v=7.0">
+    <link rel="manifest" href="manifest.json?v=7.0.2">
     <link rel="shortcut icon" href="favicon.ico?v=7.0">
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=7.0">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=7.0">
@@ -33,8 +33,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7.0.1">
+    <link rel="stylesheet" href="assets/css/style.css?v=7.0.2">
     <script>
+        // Capture PWA install prompt early before module scripts finish loading
+        window._deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window._deferredInstallPrompt = e;
+        });
+
         // Theme Boot: Remember last mood, first visit follows OS
         (function() {
             try {
@@ -721,8 +728,8 @@
                             <button class="btn btn-bit" onclick="CalVerse.inputProgBitwise('OR')">OR</button>
                             <button class="btn btn-bit" onclick="CalVerse.inputProgBitwise('XOR')">XOR</button>
                             <button class="btn btn-bit" onclick="CalVerse.inputProgBitwise('NOT')">NOT</button>
-                            <button class="btn btn-fn" onclick="CalVerse.clear('prog')">AC</button>
-                            <button class="btn btn-fn" onclick="CalVerse.backspace('prog')" aria-label="Backspace">⌫</button>
+                            <button class="btn btn-fn" onclick="CalVerse.clearProg()">AC</button>
+                            <button class="btn btn-fn" onclick="CalVerse.backspaceProg()" aria-label="Backspace">⌫</button>
 
                             <!-- Hex Digits & Shifts -->
                             <button class="btn btn-hex" data-hex="A" onclick="CalVerse.inputProgDigit('A')">A</button>
@@ -1720,32 +1727,33 @@
                             GitHub
                         </a>
                         <span class="footer-sep">•</span>
-                        <span class="footer-status"><span class="status-dot"></span> Offline Ready</span>
+                        <span class="footer-status" id="footerStatusWrap"><span class="status-dot" id="footerStatusDot"></span> <span id="footerStatusText">Offline Ready</span></span>
                     </div>
                 </div>
             </footer>
         </main>
 
-        <!-- History Drawer -->
-        <div class="history-drawer" id="historyDrawer">
-            <div class="history-header">
-                <div class="header-left">
-                    <h3>Calculation History</h3>
-                    <span class="count-badge" id="historyCount">0</span>
-                </div>
-                <div class="header-right">
-                    <button class="text-btn" onclick="CalVerse.clearHistory()" title="Clear all records">Clear</button>
-                    <button class="close-btn" id="closeHistoryBtn" onclick="CalVerse.closeHistory()" aria-label="Close history">✕</button>
-                </div>
-            </div>
-            <div class="history-list" id="historyList">
-                <div class="empty-history">No calculations recorded yet</div>
-            </div>
-        </div>
-
-        <div class="drawer-overlay" id="drawerOverlay" onclick="CalVerse.closeHistory()"></div>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
     </div>
+
+    <!-- History Drawer -->
+    <div class="history-drawer" id="historyDrawer">
+        <div class="history-header">
+            <div class="header-left">
+                <h3>Calculation History</h3>
+                <span class="count-badge" id="historyCount">0</span>
+            </div>
+            <div class="header-right">
+                <button class="text-btn" onclick="CalVerse.clearHistory()" title="Clear all records">Clear</button>
+                <button class="close-btn" id="closeHistoryBtn" onclick="CalVerse.closeHistory()" aria-label="Close history">✕</button>
+            </div>
+        </div>
+        <div class="history-list" id="historyList">
+            <div class="empty-history">No calculations recorded yet</div>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="CalVerse.closeHistory()"></div>
 
     <!-- Install CalVerse Modal -->
     <div class="modal-backdrop" id="installModalBackdrop">
@@ -1772,6 +1780,7 @@
                     <button class="download-action-btn highlight" id="modalPwaInstallBtn" onclick="CalVerse.triggerPwaPrompt()">
                         📲 Install Now
                     </button>
+                    <div class="pwa-install-status" id="pwaInstallStatus" hidden></div>
                 </div>
 
                 <!-- Quick Browser Guide -->
@@ -1845,6 +1854,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">Copied to clipboard!</div>
 
-    <script type="module" src="src/main.js?v=7.0.1"></script>
+    <script type="module" src="src/main.js?v=7.0.2"></script>
 </body>
 </html>

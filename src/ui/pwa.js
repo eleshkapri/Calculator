@@ -37,12 +37,29 @@ import { SoundFx } from '../core/sound.js';
 import { showToast } from '../core/dom.js';
 import { FinancialEngine } from '../features/financial.js';
 
+function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.matchMedia('(display-mode: fullscreen)').matches ||
+           window.matchMedia('(display-mode: minimal-ui)').matches ||
+           Boolean(window.navigator?.standalone);
+}
+
 export const PWAController = {
     openInstallModal() {
         SoundFx.playClick(600);
         if (window._deferredInstallPrompt) {
             this.triggerPwaPrompt();
             return;
+        }
+        const statusEl = document.getElementById('pwaInstallStatus');
+        if (statusEl) {
+            if (isStandaloneMode()) {
+                statusEl.textContent = '✅ CalVerse is already installed and running as an app.';
+                statusEl.hidden = false;
+            } else {
+                statusEl.textContent = '';
+                statusEl.hidden = true;
+            }
         }
         const modal = document.getElementById('installModalBackdrop');
         if (modal) modal.classList.add('open');
@@ -55,10 +72,8 @@ export const PWAController = {
 
     downloadDetectedApp() {
         const ua = navigator.userAgent || '';
-        if (/Android/i.test(ua)) {
+        if (window._deferredInstallPrompt || /Android/i.test(ua)) {
             this.triggerPwaPrompt();
-        } else if (/Windows/i.test(ua)) {
-            this.downloadExe();
         } else if (/iPhone|iPad|iPod/i.test(ua)) {
             this.downloadIosProfile();
         } else {
@@ -73,20 +88,24 @@ export const PWAController = {
 
     downloadExe() {
         SoundFx.playClick(700);
-        showToast('Starting Windows Setup (.exe) download...');
-        
-        // Create standalone Windows shortcut / executable launcher script wrapped in .exe
-        const exeContent = `@echo off\r\ntitle CalVerse Pro Calculator\r\necho Starting CalVerse Desktop App...\r\nstart "" "https://calverse-esk.vercel.app"\r\nexit`;
-        const blob = new Blob([exeContent], { type: 'application/x-msdownload' });
+        if (window._deferredInstallPrompt) {
+            this.triggerPwaPrompt();
+            return;
+        }
+        showToast('Creating Windows Desktop Launcher...');
+        const batContent = `@echo off\r\ntitle CalVerse Pro Calculator\r\necho Launching CalVerse Desktop App...\r\nstart "" "https://calverse-esk.vercel.app"\r\nexit\r\n`;
+        const blob = new Blob([batContent], { type: 'text/plain;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'CalVerse-Setup-v2.3.exe';
+        link.href = blobUrl;
+        link.download = 'CalVerse-Launcher.bat';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
         setTimeout(() => {
-            showToast('✅ CalVerse-Setup.exe downloaded successfully!');
-        }, 1200);
+            showToast('✅ CalVerse-Launcher.bat downloaded! Or install via browser address bar.');
+        }, 500);
     },
 
     downloadIosProfile() {
@@ -155,45 +174,100 @@ export const PWAController = {
     },
 
     async triggerPwaPrompt() {
+        const statusEl = document.getElementById('pwaInstallStatus');
+
+        if (isStandaloneMode()) {
+            const msg = '✅ CalVerse is already installed on this device.';
+            if (statusEl) {
+                statusEl.textContent = msg;
+                statusEl.hidden = false;
+            }
+            showToast(msg);
+            return;
+        }
+
         if (window._deferredInstallPrompt) {
-            window._deferredInstallPrompt.prompt();
-            const { outcome } = await window._deferredInstallPrompt.userChoice;
+            const promptEvent = window._deferredInstallPrompt;
+            window._deferredInstallPrompt = null;
+            promptEvent.prompt();
+            const { outcome } = await promptEvent.userChoice;
             if (outcome === 'accepted') {
+                if (statusEl) {
+                    statusEl.textContent = '🎉 Installing CalVerse...';
+                    statusEl.hidden = false;
+                }
                 showToast('🎉 CalVerse installed successfully!');
                 this.closeInstallModal();
+            } else if (statusEl) {
+                statusEl.textContent = 'Install prompt dismissed. Click "Install Now" anytime or use your browser menu.';
+                statusEl.hidden = false;
             }
-            window._deferredInstallPrompt = null;
         } else {
-            showToast('📱 To install: Click the browser address bar icon or menu -> "Install App"');
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            const msg = isIOS
+                ? '🍏 On iPhone/iPad Safari: tap Share 📤 and choose "Add to Home Screen".'
+                : '📱 Use the install icon in your browser address bar or menu (⋮) → "Install app".';
+            if (statusEl) {
+                statusEl.textContent = msg;
+                statusEl.hidden = false;
+            }
+            showToast(msg);
         }
     }
 };
 
+function updateFooterConnectivityStatus() {
+    const dot = document.getElementById('footerStatusDot');
+    const text = document.getElementById('footerStatusText');
+    if (!dot || !text) return;
+
+    const isOnline = navigator.onLine !== false;
+    const hasSwController = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
+
+    if (!isOnline) {
+        dot.classList.add('offline');
+        text.textContent = hasSwController ? 'Offline Mode • Cached' : 'Offline Mode';
+    } else {
+        dot.classList.remove('offline');
+        text.textContent = hasSwController ? 'Offline Ready' : 'Online';
+    }
+}
+
 export function initPWA() {
+    updateFooterConnectivityStatus();
+
     // =========================================================================
     // PWA Auto-Update Engine (Instant Desktop & Mobile App Sync)
     // =========================================================================
     if ('serviceWorker' in navigator) {
         let _isReloading = false;
+        const hadController = Boolean(navigator.serviceWorker.controller);
 
-        // When new SW activates, reload so the running app window gets new code immediately
+        // Reload only when updating an already-controlled session while online
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!_isReloading) {
+            updateFooterConnectivityStatus();
+            if (hadController && !_isReloading && navigator.onLine) {
                 _isReloading = true;
                 window.location.reload();
             }
         });
 
         navigator.serviceWorker.register('./sw.js').then((reg) => {
-            // Check for updates on startup
-            reg.update().catch(() => {});
+            updateFooterConnectivityStatus();
+            if (navigator.onLine) {
+                reg.update().catch(() => {});
+            }
 
             // Detect when a new update is found and installed
             reg.addEventListener('updatefound', () => {
                 const newWorker = reg.installing;
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
-                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                        if (newWorker.state === 'activated') {
+                            updateFooterConnectivityStatus();
+                        }
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller && navigator.onLine) {
                             showToast('🚀 CalVerse updated to latest version!');
                             setTimeout(() => {
                                 if (!_isReloading) {
@@ -225,9 +299,13 @@ export function initPWA() {
                 }
             }, 10 * 60 * 1000);
         }).catch(() => {});
+
+        navigator.serviceWorker.ready.then(() => {
+            updateFooterConnectivityStatus();
+        }).catch(() => {});
     }
 
-    // Capture PWA install prompt globally
+    // Capture PWA install prompt if not already captured by <head> script
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         window._deferredInstallPrompt = e;
@@ -235,12 +313,8 @@ export function initPWA() {
 
     // Hide install button if running in standalone mode (already installed)
     const checkInstalledState = () => {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                             window.matchMedia('(display-mode: fullscreen)').matches ||
-                             window.matchMedia('(display-mode: minimal-ui)').matches ||
-                             window.navigator.standalone === true;
         const installBtn = document.getElementById('installAppBtn');
-        if (isStandalone && installBtn) {
+        if (isStandaloneMode() && installBtn) {
             installBtn.style.display = 'none';
         }
     };
@@ -266,6 +340,7 @@ export function initPWA() {
 
     // Real-Time Online / Offline Connectivity Auto-Sync
     window.addEventListener('online', () => {
+        updateFooterConnectivityStatus();
         showToast('🟢 Internet connected • Updating live data...');
         FinancialEngine.fetchLiveRates(true);
         if ('serviceWorker' in navigator) {
@@ -274,6 +349,7 @@ export function initPWA() {
     });
 
     window.addEventListener('offline', () => {
+        updateFooterConnectivityStatus();
         FinancialEngine.fetchLiveRates(false);
         showToast('🟠 Offline mode • Operating from cached data');
     });

@@ -10,7 +10,7 @@
 
 #view-time.active {
     width: 100%;
-    max-width: 440px;
+    max-width: 680px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -62,7 +62,8 @@
     font-weight: 500;
     color: var(--text-primary);
     text-align: right;
-    word-break: break-all;
+    word-break: normal;
+    overflow-wrap: anywhere;
     min-height: 28px;
 }
 

@@ -108,13 +108,19 @@ export class FinancialCalculator extends BaseCalculator {
     }
 
     /**
-     * Updates header currency symbol badges.
+     * Updates header currency symbol badges and input field labels.
      */
     updateLabels() {
-        const symbol = CURRENCY_CONFIG[this.currentCurrency]?.symbol || this.currentCurrency;
+        const symbol = (CURRENCY_CONFIG[this.currentCurrency]?.symbol || this.currentCurrency).trim();
         document.querySelectorAll('.fin-curr-symbol').forEach(el => {
             el.textContent = symbol;
         });
+        const loanLbl = document.getElementById('loanAmountLabel');
+        const ciPrinLbl = document.getElementById('ciPrincipalLabel');
+        const ciMonLbl = document.getElementById('ciMonthlyLabel');
+        if (loanLbl) loanLbl.textContent = `Loan Amount (${symbol})`;
+        if (ciPrinLbl) ciPrinLbl.textContent = `Initial Principal (${symbol})`;
+        if (ciMonLbl) ciMonLbl.textContent = `Monthly Contribution (${symbol})`;
     }
 
     /**
@@ -154,25 +160,33 @@ export class FinancialCalculator extends BaseCalculator {
             totalInterest = totalPayment - P;
         }
 
-        const emiEl = document.getElementById('emiMonthlyVal');
-        const prinEl = document.getElementById('emiTotalPrincipal');
+        const emiEl = document.getElementById('emiMonthly');
+        const prinEl = document.getElementById('emiPrincipal');
         const intEl = document.getElementById('emiTotalInterest');
-        const totEl = document.getElementById('emiTotalPayment');
-        const barPrin = document.getElementById('emiBarPrincipal');
-        const barInt = document.getElementById('emiBarInterest');
+        const totEl = document.getElementById('emiTotalPayable');
+        const ratioPrinEl = document.getElementById('ratioPrincipal');
+        const ratioIntEl = document.getElementById('ratioInterest');
+        const barPrin = document.getElementById('barPrincipal');
+        const barInt = document.getElementById('barInterest');
 
         if (emiEl) emiEl.textContent = this.formatMoney(emi);
         if (prinEl) prinEl.textContent = this.formatMoney(P);
         if (intEl) intEl.textContent = this.formatMoney(totalInterest);
         if (totEl) totEl.textContent = this.formatMoney(totalPayment);
 
-        if (barPrin && barInt && totalPayment > 0) {
+        if (totalPayment > 0) {
             const pPct = ((P / totalPayment) * 100).toFixed(1);
             const iPct = ((totalInterest / totalPayment) * 100).toFixed(1);
-            barPrin.style.width = `${pPct}%`;
-            barInt.style.width = `${iPct}%`;
-            barPrin.title = `Principal: ${pPct}%`;
-            barInt.title = `Interest: ${iPct}%`;
+            if (ratioPrinEl) ratioPrinEl.textContent = `${pPct}%`;
+            if (ratioIntEl) ratioIntEl.textContent = `${iPct}%`;
+            if (barPrin) {
+                barPrin.style.width = `${pPct}%`;
+                barPrin.title = `Principal: ${pPct}%`;
+            }
+            if (barInt) {
+                barInt.style.width = `${iPct}%`;
+                barInt.title = `Interest: ${iPct}%`;
+            }
         }
     }
 
@@ -233,10 +247,13 @@ export class FinancialCalculator extends BaseCalculator {
      * @param {boolean} [showFeedback=false]
      */
     async fetchLiveRates(showFeedback = false) {
-        const refreshBtn = document.getElementById('currencyRefreshBtn');
-        const statusEl = document.getElementById('currencyStatusText');
+        const refreshBtn = document.querySelector('.refresh-rates-btn');
+        const refreshIcon = document.getElementById('refreshIcon');
+        const statusEl = document.getElementById('rateStatusText');
+        const pulseDot = document.querySelector('#subtab-livecurrency .pulse-dot');
 
         if (refreshBtn) refreshBtn.classList.add('spinning');
+        if (refreshIcon) refreshIcon.classList.add('spinning');
         if (statusEl) statusEl.textContent = 'Updating exchange rates...';
 
         try {
@@ -254,12 +271,16 @@ export class FinancialCalculator extends BaseCalculator {
                     }));
                 } catch (e) {}
 
+                if (pulseDot) pulseDot.style.backgroundColor = '';
                 if (statusEl) statusEl.textContent = `Updated: ${this.ratesLastUpdated.toLocaleTimeString()}`;
                 if (showFeedback) showToast('Live exchange rates updated!');
                 this.convert('from');
                 this.renderPopularPairs();
+            } else {
+                throw new Error('Invalid rates payload');
             }
         } catch (err) {
+            if (pulseDot) pulseDot.style.backgroundColor = '#f59e0b';
             if (statusEl) {
                 statusEl.textContent = this.ratesLastUpdated
                     ? `Offline (Cached: ${this.ratesLastUpdated.toLocaleDateString()})`
@@ -270,6 +291,7 @@ export class FinancialCalculator extends BaseCalculator {
             this.renderPopularPairs();
         } finally {
             if (refreshBtn) refreshBtn.classList.remove('spinning');
+            if (refreshIcon) refreshIcon.classList.remove('spinning');
         }
     }
 

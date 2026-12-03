@@ -15,12 +15,13 @@
     transform: translateX(100%);
     width: min(360px, 100vw);
     max-width: 100vw;
+    box-sizing: border-box;
     height: 100vh;
     height: 100dvh;
     background-color: var(--bg-surface);
     border-left: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-lg);
-    z-index: 100;
+    z-index: 130;
     display: flex;
     flex-direction: column;
     overscroll-behavior: contain;
@@ -38,7 +39,7 @@
     inset: 0;
     background-color: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(2px);
-    z-index: 95;
+    z-index: 125;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -145,19 +146,27 @@
     border-radius: var(--radius-md);
     font-weight: 600;
     font-size: 0.9rem;
+    max-width: calc(100vw - 32px);
+    text-align: center;
     box-shadow: var(--shadow-md);
     opacity: 0;
+    pointer-events: none;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 200;
+    z-index: 300;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
 
 /* Install / Download Modal */
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(5px);
-    z-index: 150;
+    background-color: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 200;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -182,15 +191,30 @@
 }
 
 .install-modal {
-    background: var(--bg-surface);
+    position: relative;
+    z-index: 210;
+    isolation: isolate;
+    opacity: 1;
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     width: 100%;
     max-width: 520px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     overflow: hidden;
     transform: scale(0.95);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pwa-install-status {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(37, 99, 235, 0.12);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    line-height: 1.4;
 }
 
 .modal-backdrop.open .install-modal {

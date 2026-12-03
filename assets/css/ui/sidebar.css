@@ -18,7 +18,7 @@
     height: 100dvh;
     padding: 24px 16px;
     flex-shrink: 0;
-    z-index: 40;
+    z-index: 120;
     overflow: hidden; /* Whole sidebar does not scroll */
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -65,7 +65,7 @@
     inset: 0;
     background-color: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(3px);
-    z-index: 35;
+    z-index: 110;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;

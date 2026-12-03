@@ -54,23 +54,27 @@ export class StatisticsCalculator extends BaseCalculator {
         this.canvas = document.getElementById('statsChartCanvas');
         if (this.canvas) this.ctx = this.canvas.getContext('2d');
         
-        // Re-render chart on window resize
-        window.addEventListener('resize', () => {
-            if (state.currentMode === 'statistics' && this.lastData) {
-                this.renderChart(
-                    this.lastData.nums,
-                    this.lastData.mean,
-                    this.lastData.median,
-                    this.lastData.q1,
-                    this.lastData.q3,
-                    this.lastData.min,
-                    this.lastData.max,
-                    this.lastData.iqr
-                );
-            }
-        });
+        if (!this.isInitialized) {
+            this.markInitialized();
+            // Re-render chart on window resize
+            window.addEventListener('resize', () => {
+                if (state.currentMode === 'statistics' && this.lastData) {
+                    this.renderChart(
+                        this.lastData.nums,
+                        this.lastData.mean,
+                        this.lastData.median,
+                        this.lastData.q1,
+                        this.lastData.q3,
+                        this.lastData.min,
+                        this.lastData.max,
+                        this.lastData.iqr
+                    );
+                }
+            });
+        }
 
-        this.calculateStats();}
+        this.calculateStats();
+    }
 
     setChartMode(mode) {
         SoundFx.playClick(600);
@@ -492,14 +496,19 @@ export class StatisticsCalculator extends BaseCalculator {
         ctx.stroke();
 
         // IQR Box (Q1 to Q3)
-        const boxGrad = ctx.createLinearGradient(xQ1, 0, xQ3, 0);
+        const boxGrad = ctx.createLinearGradient(xQ1, 0, Math.max(xQ1 + 2, xQ3), 0);
         boxGrad.addColorStop(0, 'rgba(168, 85, 247, 0.25)');
         boxGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.3)');
         boxGrad.addColorStop(1, 'rgba(168, 85, 247, 0.25)');
 
         ctx.fillStyle = boxGrad;
         ctx.beginPath();
-        ctx.roundRect(xQ1, boxY, (xQ3 - xQ1) || 2, boxH, 6);
+        const boxW = Math.max(2, xQ3 - xQ1);
+        if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(xQ1, boxY, boxW, boxH, 6);
+        } else {
+            ctx.rect(xQ1, boxY, boxW, boxH);
+        }
         ctx.fill();
 
         ctx.strokeStyle = '#a855f7';
@@ -533,7 +542,7 @@ export class StatisticsCalculator extends BaseCalculator {
             ctx.fill();
         });
 
-        // Statistical Value Tags above the elements
+        // Statistical Value Tags staggered vertically when markers cluster together
         const drawTag = (x, y, label, val, color) => {
             ctx.fillStyle = color;
             ctx.font = 'bold 9px Inter, sans-serif';
@@ -544,11 +553,30 @@ export class StatisticsCalculator extends BaseCalculator {
             ctx.fillText(val.toFixed(1), x, y);
         };
 
-        drawTag(xMin, boxY - 8, 'MIN', min, '#38bdf8');
-        drawTag(xQ1, boxY - 8, 'Q₁', q1, '#a855f7');
-        drawTag(xMed, boxY - 8, 'MEDIAN', median, '#f59e0b');
-        drawTag(xQ3, boxY - 8, 'Q₃', q3, '#a855f7');
-        drawTag(xMax, boxY - 8, 'MAX', max, '#38bdf8');}
+        const tags = [
+            { x: xMin, label: 'MIN', val: min, color: '#38bdf8' },
+            { x: xQ1, label: 'Q₁', val: q1, color: '#a855f7' },
+            { x: xMed, label: 'MEDIAN', val: median, color: '#f59e0b' },
+            { x: xQ3, label: 'Q₃', val: q3, color: '#a855f7' },
+            { x: xMax, label: 'MAX', val: max, color: '#38bdf8' }
+        ];
+        let lastLane0X = -Infinity;
+        let lastLane1X = -Infinity;
+        tags.forEach((t) => {
+            let y = boxY - 8;
+            if (t.x - lastLane0X < 44) {
+                if (t.x - lastLane1X < 44) {
+                    y = boxY + boxH + 22;
+                } else {
+                    y = Math.max(24, boxY - 32);
+                    lastLane1X = t.x;
+                }
+            } else {
+                lastLane0X = t.x;
+            }
+            drawTag(t.x, y, t.label, t.val, t.color);
+        });
+    }
 
     renderHistogram(ctx, W, H, nums, mean, median, min, max, textColor, gridColor, isLight) {
         const padLeft = 55;

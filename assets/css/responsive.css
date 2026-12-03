@@ -193,8 +193,16 @@
     .calculator-view {
         width: 100%;
         max-width: 100%;
+        min-width: 0;
         box-sizing: border-box;
         margin: 0 auto;
+    }
+
+    .programmer-card, .financial-card, .converter-card,
+    .health-card, .date-card, .time-card, .stats-card, .equations-card {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
     }
 
     /* Standard Calculator: Shifted Upward, Balanced Space from Header, Negative Space at Bottom */
@@ -389,7 +397,8 @@
 
     #view-time .sub-tabs {
         width: 100%;
-        max-width: 440px;
+        max-width: 100%;
+        box-sizing: border-box;
         margin: 0 0 8px 0;
         padding: 4px;
         gap: 6px;
@@ -398,9 +407,9 @@
         top: 0;
         z-index: 10;
         display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-x: visible;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-lg);
@@ -606,7 +615,9 @@
         flex: 1 1 auto;
         width: 100%;
         max-width: 100%;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-x: visible;
         box-sizing: border-box;
     }
 

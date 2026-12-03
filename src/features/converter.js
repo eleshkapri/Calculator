@@ -31,6 +31,9 @@ export class UnitConverter extends BaseCalculator {
      * Initializes UI event listeners for categories, input synchronization, and unit swapping.
      */
     init() {
+        if (this.isInitialized) return;
+        this.markInitialized();
+
         const catBtns = document.querySelectorAll('.cat-btn');
         catBtns.forEach(btn => {
             btn.addEventListener('click', () => {

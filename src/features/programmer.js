@@ -31,6 +31,13 @@ export class ProgrammerCalculator extends BaseCalculator {
         super(id);
     }
 
+    #getRadixBase(radix = state.prog.radix) {
+        if (radix === 'HEX') return 16;
+        if (radix === 'OCT') return 8;
+        if (radix === 'BIN') return 2;
+        return 10;
+    }
+
     /**
      * Sets active radix base ('HEX', 'DEC', 'OCT', or 'BIN') and updates keypad states.
      * @param {'HEX'|'DEC'|'OCT'|'BIN'} radix
@@ -38,10 +45,13 @@ export class ProgrammerCalculator extends BaseCalculator {
     setRadix(radix) {
         this.playFeedback(600);
         state.prog.radix = radix;
+        state.prog.currentInput = state.prog.val.toString(this.#getRadixBase(radix)).toUpperCase();
+        state.prog.waitingForNew = true;
         document.querySelectorAll('.radix-row').forEach(row => {
             row.classList.toggle('active', row.dataset.radix === radix);
         });
         this.updateKeypadState();
+        this.updateDisplay();
     }
 
     /**
@@ -124,10 +134,14 @@ export class ProgrammerCalculator extends BaseCalculator {
         if (op === 'NOT') {
             // Unary NOT (Bitwise Inversion)
             p.val = (~p.val) & this.getMask();
-            p.currentInput = p.val.toString(p.radix === 'HEX' ? 16 : p.radix === 'OCT' ? 8 : p.radix === 'BIN' ? 2 : 10).toUpperCase();
+            p.currentInput = p.val.toString(this.#getRadixBase(p.radix)).toUpperCase();
             p.waitingForNew = true;
             this.updateDisplay();
             return;
+        }
+
+        if (p.pendingOp !== null && p.storedVal !== null && !p.waitingForNew) {
+            this.calculate();
         }
 
         p.storedVal = p.val;
@@ -160,7 +174,9 @@ export class ProgrammerCalculator extends BaseCalculator {
                 case 'AND': res = a & b; break;
                 case 'OR':  res = a | b; break;
                 case 'XOR': res = a ^ b; break;
+                case '<<':
                 case 'LSH': res = a << (b & 63n); break;
+                case '>>':
                 case 'RSH': res = a >> (b & 63n); break;
                 case '+':   res = a + b; break;
                 case '−':
@@ -177,7 +193,7 @@ export class ProgrammerCalculator extends BaseCalculator {
         }
 
         p.val = res & this.getMask();
-        p.currentInput = p.val.toString(p.radix === 'HEX' ? 16 : p.radix === 'OCT' ? 8 : p.radix === 'BIN' ? 2 : 10).toUpperCase();
+        p.currentInput = p.val.toString(this.#getRadixBase(p.radix)).toUpperCase();
         p.pendingOp = null;
         p.storedVal = null;
         p.waitingForNew = true;
@@ -205,8 +221,9 @@ export class ProgrammerCalculator extends BaseCalculator {
         const p = state.prog;
         if (p.currentInput.length > 1) {
             p.currentInput = p.currentInput.slice(0, -1);
+            p.waitingForNew = false;
             try {
-                const base = p.radix === 'HEX' ? 16 : p.radix === 'OCT' ? 8 : p.radix === 'BIN' ? 2 : 10;
+                const base = this.#getRadixBase(p.radix);
                 let parsed = 0n;
                 if (base === 16) parsed = BigInt(`0x${p.currentInput}`);
                 else if (base === 8) parsed = BigInt(`0o${p.currentInput}`);
@@ -226,7 +243,10 @@ export class ProgrammerCalculator extends BaseCalculator {
      */
     toggleSign() {
         this.playFeedback(500);
-        state.prog.val = (-state.prog.val) & this.getMask();
+        const p = state.prog;
+        p.val = (-p.val) & this.getMask();
+        p.currentInput = p.val.toString(this.#getRadixBase(p.radix)).toUpperCase();
+        p.waitingForNew = true;
         this.updateDisplay();
     }
 

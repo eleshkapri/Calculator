@@ -69,8 +69,12 @@ export class EquationCalculator extends BaseCalculator {
                 if (stepForm) stepForm.innerHTML = `<span class="step-num">2.</span> x = −(${escapeHtml(c)}) / ${escapeHtml(b)} = ${escapeHtml(x)}`;
                 if (stepVert) stepVert.innerHTML = `<span class="step-num">3.</span> Straight line (No vertex)`;
             } else {
-                if (r1El) r1El.textContent = c === 0 ? 'Infinite Roots' : 'No Solution';
+                const msg = c === 0 ? 'Infinite Roots' : 'No Solution';
+                if (r1El) r1El.textContent = msg;
                 if (r2El) r2El.textContent = '--';
+                if (stepDisc) stepDisc.innerHTML = `<span class="step-num">1.</span> Degenerate form: 0x + (${escapeHtml(c)}) = 0 → ${escapeHtml(msg)}`;
+                if (stepForm) stepForm.innerHTML = `<span class="step-num">2.</span> Both a = 0 and b = 0`;
+                if (stepVert) stepVert.innerHTML = `<span class="step-num">3.</span> Constant equation (No quadratic curve)`;
             }
             return;
         }
@@ -159,10 +163,14 @@ export class EquationCalculator extends BaseCalculator {
                 if (xEl) xEl.textContent = 'Infinite Solutions';
                 if (yEl) yEl.textContent = '(Coincident Lines)';
                 if (sD) sD.innerHTML = `<span class="step-num">D</span> = 0, Dₓ = 0, Dᵧ = 0 → Infinitely many solutions`;
+                if (sDx) sDx.innerHTML = `<span class="step-num">Dₓ</span> = 0 (Dependent equations)`;
+                if (sDy) sDy.innerHTML = `<span class="step-num">Dᵧ</span> = 0 (Same line)`;
             } else {
                 if (xEl) xEl.textContent = 'No Solution';
                 if (yEl) yEl.textContent = '(Parallel Lines)';
                 if (sD) sD.innerHTML = `<span class="step-num">D</span> = 0 but Dₓ or Dᵧ ≠ 0 → Parallel lines (Inconsistent)`;
+                if (sDx) sDx.innerHTML = `<span class="step-num">Dₓ</span> = ${escapeHtml(Dx)} (Division by D = 0 undefined)`;
+                if (sDy) sDy.innerHTML = `<span class="step-num">Dᵧ</span> = ${escapeHtml(Dy)} (No intersection)`;
             }
         }
     }

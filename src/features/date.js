@@ -50,6 +50,21 @@ export class DateCalculator extends BaseCalculator {
     }
 
     /**
+     * Parses a YYYY-MM-DD date string strictly in UTC to avoid DST shifts.
+     * @param {string} val
+     * @returns {{ y: number, m: number, d: number, ms: number }|null}
+     */
+    #parseDateUTC(val) {
+        if (!val) return null;
+        const parts = String(val).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        const [y, m, d] = parts;
+        const ms = Date.UTC(y, m - 1, d);
+        if (isNaN(ms)) return null;
+        return { y, m, d, ms };
+    }
+
+    /**
      * Computes difference in days, weeks, and hours between two calendar dates.
      */
     calculateDiff() {
@@ -58,23 +73,19 @@ export class DateCalculator extends BaseCalculator {
         const dToEl = document.getElementById('dateTo');
         if (!dFromEl || !dToEl) return;
 
-        const d1 = new Date(dFromEl.value);
-        const d2 = new Date(dToEl.value);
+        const d1 = this.#parseDateUTC(dFromEl.value);
+        const d2 = this.#parseDateUTC(dToEl.value);
+        if (!d1 || !d2) return;
 
-        if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return;
-
-        const diffTime = Math.abs(d2 - d1);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffDays = Math.round(Math.abs(d2.ms - d1.ms) / (1000 * 60 * 60 * 24));
         const diffWeeks = (diffDays / 7).toFixed(1);
         const diffHours = (diffDays * 24).toLocaleString();
 
-        const primEl = document.getElementById('dateDiffPrimary');
-        const wksEl = document.getElementById('dateDiffWeeks');
-        const hrsEl = document.getElementById('dateDiffHours');
+        const primEl = document.getElementById('diffPrimary');
+        const breakEl = document.getElementById('diffBreakdown');
 
         if (primEl) primEl.textContent = `${diffDays.toLocaleString()} Days`;
-        if (wksEl) wksEl.textContent = `${diffWeeks} Weeks`;
-        if (hrsEl) hrsEl.textContent = `${diffHours} Hours`;
+        if (breakEl) breakEl.textContent = `${diffWeeks} Weeks • ${diffHours} Hours`;
     }
 
     /**
@@ -86,18 +97,26 @@ export class DateCalculator extends BaseCalculator {
         const asOfEl = document.getElementById('asOfDate');
         if (!birthEl || !asOfEl) return;
 
-        const birth = new Date(birthEl.value);
-        const asOf = new Date(asOfEl.value);
+        const birth = this.#parseDateUTC(birthEl.value);
+        const asOf = this.#parseDateUTC(asOfEl.value);
+        const agePrim = document.getElementById('agePrimary');
+        const ageBreak = document.getElementById('ageBreakdown');
 
-        if (isNaN(birth.getTime()) || isNaN(asOf.getTime()) || birth > asOf) return;
+        if (!birth || !asOf) return;
 
-        let years = asOf.getFullYear() - birth.getFullYear();
-        let months = asOf.getMonth() - birth.getMonth();
-        let days = asOf.getDate() - birth.getDate();
+        if (birth.ms > asOf.ms) {
+            if (agePrim) agePrim.textContent = 'Invalid Date Range';
+            if (ageBreak) ageBreak.textContent = 'Date of birth cannot be after target date';
+            return;
+        }
+
+        let years = asOf.y - birth.y;
+        let months = asOf.m - birth.m;
+        let days = asOf.d - birth.d;
 
         if (days < 0) {
             months--;
-            const prevMonthLastDay = new Date(asOf.getFullYear(), asOf.getMonth(), 0).getDate();
+            const prevMonthLastDay = new Date(Date.UTC(asOf.y, asOf.m - 1, 0)).getUTCDate();
             days += prevMonthLastDay;
         }
 
@@ -106,15 +125,11 @@ export class DateCalculator extends BaseCalculator {
             months += 12;
         }
 
-        const agePrim = document.getElementById('agePrimary');
-        const ageSec = document.getElementById('ageSecondary');
-        const daysLivedEl = document.getElementById('ageDaysLived');
+        const totalDaysLived = Math.round((asOf.ms - birth.ms) / (1000 * 60 * 60 * 24));
+        const totalWeeks = (totalDaysLived / 7).toFixed(1);
 
-        const totalDaysLived = Math.floor((asOf - birth) / (1000 * 60 * 60 * 24));
-
-        if (agePrim) agePrim.textContent = `${years} Years, ${months} Months`;
-        if (ageSec) ageSec.textContent = `${days} Days`;
-        if (daysLivedEl) daysLivedEl.textContent = `Total Days Lived: ${totalDaysLived.toLocaleString()} days`;
+        if (agePrim) agePrim.textContent = `${years} Years, ${months} Months, ${days} Days`;
+        if (ageBreak) ageBreak.textContent = `Total Days Lived: ${totalDaysLived.toLocaleString()} days • ${totalWeeks} weeks`;
     }
 
     /**
@@ -123,29 +138,30 @@ export class DateCalculator extends BaseCalculator {
     calculateAddSub() {
         this.playFeedback(600);
         const asDateEl = document.getElementById('addsubDate');
-        const opEl = document.getElementById('addsubOp');
+        const opEl = document.getElementById('addsubOperation') || document.getElementById('addsubOp');
         const daysEl = document.getElementById('addsubDays');
 
         if (!asDateEl || !opEl || !daysEl) return;
 
-        const start = new Date(asDateEl.value);
+        const parsed = this.#parseDateUTC(asDateEl.value);
+        if (!parsed) return;
+
         const op = opEl.value;
         const days = parseInt(daysEl.value, 10) || 0;
 
-        if (isNaN(start.getTime())) return;
-
-        const resultDate = new Date(start);
+        const resultDate = new Date(parsed.ms);
         if (op === 'add') {
-            resultDate.setDate(resultDate.getDate() + days);
+            resultDate.setUTCDate(resultDate.getUTCDate() + days);
         } else {
-            resultDate.setDate(resultDate.getDate() - days);
+            resultDate.setUTCDate(resultDate.getUTCDate() - days);
         }
 
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const options = { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const startDate = new Date(parsed.ms);
         const resEl = document.getElementById('addsubResult');
         const dayEl = document.getElementById('addsubDayOfWeek');
         if (resEl) resEl.textContent = resultDate.toLocaleDateString(undefined, options);
-        if (dayEl) dayEl.textContent = `${op === 'add' ? '+' : '−'} ${days} days from ${start.toLocaleDateString()}`;
+        if (dayEl) dayEl.textContent = `${op === 'add' ? '+' : '−'} ${days} days from ${startDate.toLocaleDateString(undefined, { timeZone: 'UTC' })}`;
     }
 }
 

@@ -1,5 +1,5 @@
 // Service Worker for CalVerse Pro — Network-First for Fast Sync
-const CACHE_NAME = 'calverse-v7.0.1';
+const CACHE_NAME = 'calverse-v7.0.2';
 
 // Core static assets required for complete offline operation
 const PRECACHE_ASSETS = [
@@ -70,9 +70,11 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.all(
         PRECACHE_ASSETS.map((url) =>
-          cache.add(url).catch((err) => {
-            console.warn(`[SW] Failed to cache ${url}:`, err);
-          })
+          cache.add(new Request(url, { cache: 'reload' })).catch(() =>
+            cache.add(url).catch((err) => {
+              console.warn(`[SW] Failed to cache ${url}:`, err);
+            })
+          )
         )
       );
     })
@@ -113,8 +115,14 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          return caches.match('./index.html', { ignoreSearch: true })
-            .then((cached) => cached || caches.match('./', { ignoreSearch: true }));
+          return caches.match(request, { ignoreSearch: true })
+            .then((cached) => cached || caches.match('./index.html', { ignoreSearch: true }))
+            .then((cached) => cached || caches.match('./', { ignoreSearch: true }))
+            .then((cached) => cached || new Response('Offline — CalVerse cache unavailable', {
+              status: 503,
+              statusText: 'Offline',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            }));
         })
     );
     return;
@@ -134,8 +142,16 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          // Offline: serve from cache (ignoring query params like ?v=4.1)
-          return caches.match(request, { ignoreSearch: true });
+          // Offline: serve from cache (ignoring query params like ?v=7.0.2)
+          return caches.match(request, { ignoreSearch: true })
+            .then((cached) => {
+              if (cached) return cached;
+              if (request.destination === 'document') {
+                return caches.match('./index.html', { ignoreSearch: true });
+              }
+              return null;
+            })
+            .then((cached) => cached || new Response('', { status: 404, statusText: 'Not cached offline' }));
         })
     );
     return;
@@ -151,7 +167,19 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
         return networkResponse;
-      }).catch(() => null);
+      }).catch(() => {
+        if (request.destination === 'style') {
+          return new Response('', { status: 200, headers: { 'Content-Type': 'text/css' } });
+        }
+        if (request.destination === 'font') {
+          return new Response('', { status: 404, statusText: 'Offline' });
+        }
+        return new Response(JSON.stringify({ offline: true }), {
+          status: 503,
+          statusText: 'Offline',
+          headers: { 'Content-Type': 'application/json' }
+        });
+      });
     })
   );
 });

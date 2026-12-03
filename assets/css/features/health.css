@@ -91,11 +91,11 @@
 
 .bmi-meter {
     display: flex;
-    height: 14px;
-    border-radius: 7px;
-    overflow: hidden;
+    height: 18px;
+    border-radius: 9px;
+    overflow: visible;
     position: relative;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
 .bmi-zone {
@@ -108,19 +108,21 @@
     font-weight: 600;
 }
 
-.zone-under { background-color: #38bdf8; }
+.zone-under { background-color: #38bdf8; border-radius: 9px 0 0 9px; }
 .zone-normal { background-color: #10b981; }
 .zone-over { background-color: #f97316; }
-.zone-obese { background-color: #f43f5e; }
+.zone-obese { background-color: #f43f5e; border-radius: 0 9px 9px 0; }
 
 .bmi-pointer {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 4px;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    border-radius: 3px;
     background-color: #ffffff;
-    box-shadow: 0 0 8px rgba(0,0,0,0.8);
+    box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.85), 0 0 8px rgba(0,0,0,0.5);
     transform: translateX(-50%);
+    pointer-events: none;
     transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 

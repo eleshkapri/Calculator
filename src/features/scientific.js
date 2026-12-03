@@ -123,11 +123,13 @@ export class ScientificCalculator extends StandardCalculator {
 
         const sym = symbols[fn] || fn;
 
-        // If current display is 0 or waiting for a new number (or user has uncompleted open expression),
+        // If current display is 0 or Error (before a new operand/constant is loaded),
         // entering a function inserts it as a prefix function into the expression line:
-        const isFreshOrZero = (cur === '0' || cur === 'Error' || data.waitingForNewNumber) && (!data.expr || !data.expr.endsWith('='));
+        const isPostEquals = Boolean(data.expr && data.expr.endsWith('='));
+        const hasPendingExpr = Boolean(data.expr && !isPostEquals);
+        const isPrefixInsert = !isPostEquals && (cur === '0' || cur === 'Error');
 
-        if (isFreshOrZero) {
+        if (isPrefixInsert) {
             const prefix = (fn === 'log10') ? 'log' : fn;
             data.expr = (data.expr ? data.expr.trim() + ' ' : '') + `${prefix}(`;
             data.current = '0';
@@ -187,7 +189,7 @@ export class ScientificCalculator extends StandardCalculator {
             res = Math.cbrt(num);
             exprLabel = `∛(${cur}) =`;
         } else if (fn === 'fact') {
-            res = factorial(parseInt(cur, 10));
+            res = factorial(num);
             exprLabel = `${cur}! =`;
         } else if (fn === 'inv') {
             if (num === 0) {
@@ -235,8 +237,10 @@ export class ScientificCalculator extends StandardCalculator {
                 data.current = 'Error';
             } else {
                 data.current = evalResult;
-                data.expr = `${sym}(${cur}) =`;
-                this.addHistory(`${sym}(${cur})`, evalResult);
+                if (!hasPendingExpr) {
+                    data.expr = `${sym}(${cur}) =`;
+                    this.addHistory(`${sym}(${cur})`, evalResult);
+                }
             }
             data.waitingForNewNumber = true;
             this.updateDisplay('sci');
@@ -246,8 +250,10 @@ export class ScientificCalculator extends StandardCalculator {
         if (typeof res === 'number' && Number.isFinite(res)) {
             const formatted = parseFloat(res.toFixed(10)).toString();
             data.current = formatted;
-            data.expr = exprLabel;
-            this.addHistory(`${sym}(${cur})`, formatted);
+            if (!hasPendingExpr) {
+                data.expr = exprLabel;
+                this.addHistory(`${sym}(${cur})`, formatted);
+            }
             data.waitingForNewNumber = true;
         } else {
             data.current = 'Error';

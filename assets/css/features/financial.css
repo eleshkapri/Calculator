@@ -182,9 +182,9 @@ body.dark-theme .pair-rate {
 
 .sub-tabs {
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
     gap: 8px;
     margin-bottom: 20px;
     background-color: var(--bg-surface);
@@ -193,6 +193,7 @@ body.dark-theme .pair-rate {
     border: 1px solid var(--border-subtle);
     width: 100%;
     max-width: 680px;
+    box-sizing: border-box;
 }
 
 .sub-tabs::-webkit-scrollbar {
