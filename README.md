@@ -1,411 +1,230 @@
-# <div align="center">🧮 CalVerse Pro</div>
-
 <div align="center">
 
-### Next-Generation Universal Multi-Calculator, Financial & Analytical Suite
+<a href="https://calverse-esk.vercel.app/">
+  <img src="assets/icons/favicon.svg" alt="CalVerse Pro Logo" width="84" height="84" />
+</a>
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-calverse--esk.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white)](https://calverse-esk.vercel.app/)
-[![Version](https://img.shields.io/badge/Version-v7.0%20Release-7c3aed?style=for-the-badge)](https://calverse-esk.vercel.app/)
-[![PWA Ready](https://img.shields.io/badge/PWA-Installable%20%26%20Offline%20Ready-10b981?style=for-the-badge&logo=pwa&logoColor=white)](https://calverse-esk.vercel.app/)
-[![JavaScript](https://img.shields.io/badge/ES6%2B%20Modular-OOP%20Architecture-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](https://calverse-esk.vercel.app/)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(Pure%20Vanilla)-8b5cf6?style=for-the-badge)](https://calverse-esk.vercel.app/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+<h1>CalVerse Pro</h1>
 
-**An ultra-responsive, zero-dependency, offline-first Progressive Web Application featuring 13 professional calculation and graphing engines.**
+<p>
+  <strong>Offline-first, zero-dependency computational suite featuring 13 modular calculators — built with pure HTML5, CSS3, and ES6+ OOP JavaScript.</strong>
+</p>
 
-[🚀 Launch Live Web App](https://calverse-esk.vercel.app/) • [✨ 13 Engines Breakdown](#-13-dedicated-calculator-engines) • [📱 PWA Installation](#-1-click-multi-platform-installation-pwa) • [⌨️ Keyboard Shortcuts](#️-hardware-keyboard-shortcuts-reference) • [🛡️ Security & OOP](#-core-engineering--security-principles) • [📂 Architecture](#-project-architecture)
+<p>
+  <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/Live%20App-calverse--esk.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
+  <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/Release-v7.0%20(SW%20v7.0.2)-7c3aed?style=for-the-badge" alt="Release v7.0" /></a>
+  <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/PWA-Offline%20Ready-10b981?style=for-the-badge&logo=pwa&logoColor=white" alt="Offline PWA" /></a>
+  <img src="https://img.shields.io/badge/Architecture-ES6%20OOP%20%2B%20Facade-f59e0b?style=for-the-badge&logo=javascript&logoColor=white" alt="ES6 OOP Architecture" />
+  <img src="https://img.shields.io/badge/Dependencies-0%20Runtime-0f172a?style=for-the-badge" alt="Zero Dependencies" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+<p>
+  <a href="https://calverse-esk.vercel.app/"><strong>Launch Web App</strong></a>
+  &nbsp;•&nbsp;
+  <a href="#all-13-calculators"><strong>13 Calculators</strong></a>
+  &nbsp;•&nbsp;
+  <a href="#official-gate-virtual-calculator"><strong>GATE Simulator</strong></a>
+  &nbsp;•&nbsp;
+  <a href="#offline-pwa--installation"><strong>Install & Offline</strong></a>
+  &nbsp;•&nbsp;
+  <a href="#architecture--security"><strong>Architecture</strong></a>
+  &nbsp;•&nbsp;
+  <a href="#local-development"><strong>Quick Start</strong></a>
+</p>
 
 </div>
 
 ---
 
-## 📑 Table of Contents
+## Suite Overview
 
-- [🌐 Live Web Application](#-live-web-application)
-- [🌟 Overview & Key Highlights](#-overview--key-highlights)
-- [✨ 13 Dedicated Calculator Engines](#-13-dedicated-calculator-engines)
-  - [1. Standard Calculator](#1--standard-calculator)
-  - [2. Scientific Calculator](#2--scientific-calculator)
-  - [3. Graphing Calculator](#3--graphing-calculator)
-  - [4. Financial & Currency Suite](#4--financial--currency-suite)
-  - [5. Unit Converter](#5--unit-converter)
-  - [6. Programmer Calculator](#6--programmer-calculator)
-  - [7. BMI & Health Calculator](#7-️-bmi--health-calculator)
-  - [8. Date & Age Calculator](#8--date--age-calculator)
-  - [9. Time Calculator](#9-️-time-calculator)
-  - [10. Discount & Tip Calculator](#10--discount--tip-calculator)
-  - [11. Equation & Algebra Solver](#11--equation--algebra-solver)
-  - [12. Statistics & Visual Data Analyzer](#12--statistics--visual-data-analyzer)
-  - [13. GATE Virtual Calculator](#13--gate-virtual-calculator)
-- [📱 1-Click Multi-Platform Installation (PWA)](#-1-click-multi-platform-installation-pwa)
-- [⌨️ Hardware Keyboard Shortcuts Reference](#️-hardware-keyboard-shortcuts-reference)
-- [🛡️ Core Engineering & Security Principles](#-core-engineering--security-principles)
-- [📂 Project Architecture](#-project-architecture)
-- [🛠️ Technology Stack](#️-technology-stack)
-- [🌐 Browser & Platform Compatibility](#-browser--platform-compatibility)
-- [🚀 Version History & Milestones](#-version-history--milestones)
-- [🚀 Local Development Setup](#-local-development-setup)
-- [🤝 Contributing](#-contributing)
-- [👨‍💻 Author & License](#-author--license)
+**CalVerse Pro** brings everyday arithmetic, engineering math, TCS iON exam simulation, graphing, unit conversion, programmer bit math, financial planning, and statistical visualization into a single installable web application with **zero npm dependencies** and **zero build tooling**.
+
+| Pillar | What CalVerse Delivers |
+| :--- | :--- |
+| **13 Specialized Engines** | Standard, Scientific, Official GATE Simulator, 2D Graphing, Financial & FX, Unit Converter, Programmer, BMI/Health, Date/Age, Time/Stopwatch, Discount/Tip, Equation Solver, and Statistics Analyzer. |
+| **Offline-First PWA (`sw.js`)** | Precaches all **58** core static assets (`calverse-v7.0.2`), serves offline cache fallbacks safely across reloads, and shows real-time status (`Offline Ready` vs `Offline Mode • Cached`) in the app footer. |
+| **Responsive Desktop & Phone UI** | Adaptive sidebar navigation drawer, upward-shifted circular phone keypad geometry, wrapped sub-tab bars without clipping, accessible modals/toasts, and dark/light theme persistence. |
+| **Synthesized Tactile Audio** | Zero-asset key feedback synthesized in real time via the browser's Web Audio API (`src/core/sound.js`), toggleable on demand. |
+| **Hardened Execution & State** | Central frozen `window.CalVerse` facade (`CalVerseFacade`), strict expression validation (`MathEvaluator`), XSS-escaped dynamic history/steps (`escapeHtml()`), and `localStorage` persistence. |
 
 ---
 
-## 🌐 Live Web Application
+## All 13 Calculators
 
-* 🚀 **Production Deployment**: **[https://calverse-esk.vercel.app/](https://calverse-esk.vercel.app/)**
-* 📁 **Source Code Repository**: **[https://github.com/eleshkapri/Calculator](https://github.com/eleshkapri/Calculator)**
+| # | Calculator | Module | Highlights |
+| :---: | :--- | :--- | :--- |
+| **1** | **Standard** | [`standard.js`](src/features/standard.js) | Chained operations, context-aware `%`, parenthesis grouping `( )`, `MC`/`MR`/`MS`/`M+`/`M-`, history recall & copy |
+| **2** | **Scientific** | [`scientific.js`](src/features/scientific.js) | Trig + hyperbolic (`DEG`/`RAD`), `2nd` key layer, `ceil`, `floor`, `frac`/`dec`, `round`, `trunc`, `mod`, `log₂`/`log₁₀`/`ln`, `n!` |
+| **3** | **GATE Virtual** | [`gate.js`](src/features/gate.js) | Authentic TCS iON exam logic & dual display, postfix unary ops, `logᵧx`, `ʸ√x` (odd negative roots), `Exp`, exam `%`, guidelines modal |
+| **4** | **Graphing** | [`graphing.js`](src/features/graphing.js) | Hardware-accelerated HTML5 2D canvas, multi-function overlay (`f(x)`, `g(x)`), pan/zoom controls, live crosshair coordinates, presets |
+| **5** | **Financial & FX** | [`financial.js`](src/features/financial.js) | Loan EMI + Principal/Interest ratio bar, Compound Interest/SIP (`Daily` to `Annual`), live exchange rates (`open.er-api.com`) + offline cache |
+| **6** | **Unit Converter** | [`converter.js`](src/features/converter.js) | Bidirectional conversion across **7 categories** (Length, Mass, Temperature, Area, Speed, Digital Storage, Time) + 1-tap unit swap |
+| **7** | **Programmer** | [`programmer.js`](src/features/programmer.js) | Simultaneous `BigInt` sync in **HEX**, **DEC**, **OCT**, **BIN** nibbles, **8/16/32/64-bit** word masking, `AND`/`OR`/`XOR`/`NOT`/`<<`/`>>` |
+| **8** | **BMI & Health** | [`health.js`](src/features/health.js) | Metric & Imperial units, interactive 4-zone WHO BMI gauge, healthy weight bounds, Mifflin-St Jeor BMR & TDEE by gender |
+| **9** | **Date & Age** | [`date.js`](src/features/date.js) | UTC-safe calendar difference (days/weeks/hours), exact chronological age (`Years/Months/Days`), and future/past day offsetting |
+| **10** | **Time & Chrono** | [`time.js`](src/features/time.js) | Time unit keypad (`h`/`m`/`s`/`ms`), work shift duration minus breaks, `HH:MM:SS` arithmetic, lap stopwatch, live Unix Epoch converter |
+| **11** | **Discount & Tip** | [`discount.js`](src/features/discount.js) | Original price + discount % + extra coupon + tax computation; interactive tip chips, bill splitter per person, summary export |
+| **12** | **Equation Solver** | [`equations.js`](src/features/equations.js) | Step-by-step Quadratic solver (real/complex roots, discriminant $\Delta$, vertex $(h, k)$), $2\times2$ Cramer linear systems, GCD fraction reducer |
+| **13** | **Statistics** | [`statistics.js`](src/features/statistics.js) | Descriptive stats ($\bar{x}$, median, mode, $s$, $\sigma$, quartiles, IQR) + interactive Canvas Bar Chart, Box-and-Whisker Plot & Histogram |
 
----
+<details>
+<summary><strong>Explore Detailed Capabilities by Domain</strong></summary>
 
-## 🌟 Overview & Key Highlights
+### Core, Exam & Analytical Engines (1–4, 12–13)
+* **Scientific Precision**: Evaluates constants (`π`, `e`), nested calls (`ceil(sqrt(10))`), arbitrary-base `log(base, x)`, inverse/hyperbolic trigonometry in `DEG` or `RAD`, strict integer domain factorials (`0!–170!`), and clean extraction of integer ceiling $\lceil x \rceil$, floor $\lfloor x \rfloor$, and decimal fractional parts (`frac`).
+* **Graphing Presets**: Includes 1-click formulas for *Sine & Cosine*, *Parabola & Line*, *Cubic Curve*, *Hyperbola*, *V-Curves*, and *Gaussian Bell*, plus drag-to-pan and zoom buttons (`0.8×` / `1.25×`).
+* **Visual Statistics**: Computes the 5-number summary (`MIN`, `Q₁`, `MEDIAN`, `Q₃`, `MAX`) with automatic vertical tag staggering on tight clusters, mean diamond indicator, binned histograms, and markdown summary copying.
 
-**CalVerse Pro v7.0** is an all-in-one computational suite engineered using **pure vanilla web standards** (ES6+ JavaScript, CSS3 custom properties, and semantic HTML5). It delivers desktop-grade computational capability directly in any web browser and operates as an installable standalone application on Android, iOS, Windows, and macOS.
+### Engineering, Finance & Daily Tools (5–11)
+* **Financial Currencies**: Supports global currency formatting for `INR`, `USD`, `EUR`, `GBP`, `JPY`, `CAD`, `AUD`, `AED`, and `CNY` across EMI/Compound views, plus live FX conversion via `open.er-api.com/v6/latest/USD` with `localStorage` fallback caching when offline.
+* **Programmer Bit Manipulation**: Enforces bit-width clamping (`Byte 8-bit` through `QWord 64-bit`), dynamically locks invalid keypad digits for `BIN`/`OCT`/`DEC`, and converts representations cleanly across two's complement sign toggles.
+* **Unit Converter**: Instant conversion across Length, Weight/Mass, Temperature ($^\circ\text{C} / ^\circ\text{F} / \text{K}$), Area, Speed, Digital Storage (`B`–`TB`), and Time.
 
-* ⚡ **Zero External Dependencies**: Zero npm dependencies, zero framework runtime overhead, instant initialization, and tiny footprint.
-* 🎓 **Official GATE Virtual Calculator**: Complete TCS iON examination simulator with authentic 11-column desktop and adaptive mobile layouts.
-* 📱 **Mobile Phone View Ergonomics**: Upward-shifted clean layout, circular tactile buttons, negative bottom breathing space, and touch gesture unblocking for flawless phone usability.
-* 🧩 **Modular OOP Architecture**: Built with modern Object-Oriented design patterns (Inheritance, Encapsulation, Polymorphism, and Singleton State Management).
-* 📴 **100% Offline-First PWA**: Powered by an intelligent Service Worker (`sw.js`) with pre-caching and background auto-sync, functioning seamlessly without an internet connection.
-* 🌓 **Dual Obsidian Dark & Crisp Light Themes**: Custom CSS-variable design system featuring smooth transitions and automatic system-preference detection.
-* 🔊 **Procedural Web Audio Synthesizer**: Low-latency, tactile auditory click feedback synthesized via the browser's Web Audio API with zero audio file downloads.
-* ⌨️ **Universal Hardware Keyboard Routing**: Complete desktop/laptop hotkey navigation for numeric entries, operators, and global history drawer toggling.
-
----
-
-## ✨ 13 Dedicated Calculator Engines
-
-### 1. 🔢 Standard Calculator
-* **Live Equation Retention**: Displays the full expression line with equals (e.g. `888 + 1 =`) while the computed output (`889`) remains displayed in the accumulator.
-* **Continuous Operation Chaining**: Chain mathematical operations seamlessly using previous computed results.
-* **Parenthesis & Precedence**: Full bracket grouping `(...)`, percentage `%`, sign toggle `±`, and decimal management.
-* **Persistent Memory Register**: Full stack operations ($MC, MR, M+, M-, MS$) with visual status indicators.
-* **Calculation History Drawer**: Slides out calculation history with click-to-recall and 1-tap clipboard copy.
-
-### 2. 🔬 Scientific Calculator
-* **Trigonometry**: Sine, Cosine, Tangent, and their inverse functions ($\sin, \cos, \tan, \sin^{-1}, \cos^{-1}, \tan^{-1}$) with **DEG / RAD** mode toggle.
-* **Triple Logarithms & Powers**: Natural log ($\ln$, base $e$), Common log ($\log_{10}$, base 10), and Binary log ($\log_2$, base 2) with arbitrary base $\log(b, x)$ support, exponentiation ($x^y$), square ($x^2$), cube ($x^3$), square root ($\sqrt{x}$), cube root ($\sqrt[3]{x}$), reciprocal ($1/x$), and absolute value ($|x|$).
-* **Ceiling & Floor Functions**: Dedicated buttons for Ceiling value $\lceil x \rceil$ (`ceil`: smallest integer $\ge x$) and Floor value $\lfloor x \rfloor$ (`floor`: greatest integer $\le x$).
-* **Decimal Extraction & Rounding**: Extract pure fractional/decimal values (`frac`: $x - \operatorname{trunc}(x)$) and round to the nearest integer (`round`), with integer truncation (`trunc`).
-* **Modulo Arithmetic**: Full `mod` and `%` operators for integer division remainders.
-* **Interactive 2nd Function Key**: 1-click switcher between standard and alternate functions ($\sin^{-1}, \cos^{-1}, \tan^{-1}, e^x, 10^x, 2^x, \sqrt[3]{x}, x^3, \lceil x \rceil, \lfloor x \rfloor, \text{dec}, \text{trunc}$).
-* **Combinatorics**: Integer factorial computation ($n!$).
-* **Fundamental Constants**: 1-click access to $\pi$ and Euler's number $e$.
-
-### 3. 📈 Graphing Calculator
-* **HTML5 2D Canvas Engine**: Hardware-accelerated dynamic function plotter ($y = f(x)$).
-* **Multi-Curve Overlay**: Render and compare multiple mathematical functions simultaneously with contrasting color coding.
-* **Interactive Navigation**: Drag-to-pan viewport navigation, touch gesture support on mobile, and zoom controls ($1.25\times / 0.8\times$).
-* **Live Coordinate HUD**: Real-time crosshair coordinate tracking $(x, y)$ under cursor or touch pointer.
-* **Quick Presets**: *Sine & Cosine, Parabola & Line, Cubic Curve, Hyperbola, V-Curves, Gaussian Bell*.
-
-### 4. 💰 Financial & Currency Suite
-* **Loan & EMI Calculator**: Monthly installments, total payable amount, total interest, and a color-coded visual amortization progress bar.
-* **Compound Interest & SIP**: Projections for initial lump sums and recurring monthly investments across multiple compounding frequencies (Daily, Monthly, Quarterly, Annually).
-* **Real-Time Live Currency Converter**:
-  * Live exchange rates via Open Exchange Rates API with automatic offline cache fallback.
-  * Bidirectional conversion across 20+ major global currencies (`USD`, `INR`, `EUR`, `GBP`, `JPY`, `CAD`, `AUD`, `AED`, `CNY`, etc.).
-  * 1-Click **⇄ Swap** and quick-access cards for popular international currency pairs.
-* **Universal Currency Selector**: Configure your global currency preference (`₹ INR`, `$ USD`, `€ EUR`, `£ GBP`, `¥ JPY`, `CA$ CAD`, `AU$ AUD`, `AED`, `¥ CNY`).
-
-### 5. 🔄 Unit Converter
-Instant, bidirectional conversion across 7 measurement categories:
-* 📏 **Length**: Meters, Kilometers, Centimeters, Millimeters, Miles, Yards, Feet, Inches, Nautical Miles.
-* ⚖️ **Weight / Mass**: Kilograms, Grams, Milligrams, Pounds, Ounces, Metric Tons.
-* 🌡️ **Temperature**: Celsius ($^\circ\text{C}$), Fahrenheit ($^\circ\text{F}$), Kelvin ($\text{K}$).
-* 📐 **Area**: Square Meters, Square Kilometers, Square Feet, Square Miles, Acres, Hectares.
-* ⚡ **Speed**: Meters per second (m/s), Kilometers per hour (km/h), Miles per hour (mph), Knots.
-* 💾 **Digital Storage**: Bytes, KB, MB, GB, TB.
-* ⏱️ **Time**: Seconds, Minutes, Hours, Days, Weeks.
-
-### 6. 💻 Programmer Calculator
-* **Multi-Radix Synchronous Representation**: Simultaneous real-time conversion across:
-  * **HEX** (Hexadecimal)
-  * **DEC** (Decimal)
-  * **OCT** (Octal)
-  * **BIN** (Binary formatted with 4-bit nibbles)
-* **Word Size Masking**: Dynamic bit register widths: **8-bit (Byte)**, **16-bit (Word)**, **32-bit (DWord)**, **64-bit (QWord)**.
-* **Bitwise Logic**: `AND`, `OR`, `XOR`, `NOT`, Left Bit Shift (`<<`), and Right Bit Shift (`>>`).
-
-### 7. ⚖️ BMI & Health Calculator
-* **Dual Measurement Standards**: Metric ($\text{cm} / \text{kg}$) and Imperial ($\text{ft} / \text{in} / \text{lbs}$).
-* **Visual Gauge**: Interactive BMI status needle (*Underweight, Normal Weight, Overweight, Obese*).
-* **Health Metrics**: Personalized Healthy Weight Target Range, Basal Metabolic Rate (BMR), and Daily Maintenance Caloric recommendations.
-
-### 8. 📅 Date & Age Calculator
-* **Exact Age Breakdown**: Age in exact Years, Months, and Days, paired with an active Next Birthday countdown.
-* **Date Difference**: Absolute count of calendar days, work weeks, total hours, and elapsed time between two dates.
-* **Date Offsetting**: Add or subtract specific day offsets to determine future or past calendar dates.
-
-### 9. ⏱️ Time Calculator
-* **Dedicated Time Unit Keypad**: Fast entry of hours, minutes, seconds, and milliseconds (`10h 30m 45s`).
-* **Work Shift Duration**: Calculates exact shift working hours minus unpaid break/lunch times.
-* **Time Interval Arithmetic**: Add and subtract multi-part time durations.
-* **High-Precision Stopwatch**: Millisecond stopwatch with lap recording.
-* **Unix Epoch Converter**: Real-time ticking Unix timestamp converter (Epoch $\leftrightarrow$ Human Date).
-
-### 10. 🧾 Discount & Tip Calculator
-* **Discount & Sales Tax**: Compute final prices from original amounts, discount percentages, extra coupons, and regional sales tax.
-* **Tip & Bill Splitting**: Interactive tip percentage chips, party size steppers, individual per-person shares, and 1-click shareable text receipts.
-
-### 11. 🧮 Equation & Algebra Solver
-* **Quadratic Solver**: Solves roots for $ax^2 + bx + c = 0$ (real and complex), discriminant $\Delta = b^2 - 4ac$, and parabola vertex coordinates $(h, k)$ with step-by-step breakdown.
-* **$2 \times 2$ Linear System Solver**: Solves simultaneous linear equations ($a_1 x + b_1 y = c_1$, $a_2 x + b_2 y = c_2$) using Cramer's Determinant method.
-* **Fraction Arithmetic**: Full fraction arithmetic with greatest common divisor reduction, improper fractions, mixed numbers, and decimal equivalencies.
-
-### 12. 📊 Statistics & Visual Data Analyzer
-* **Interactive Canvas Visualizer**:
-  * 📊 **Sorted Distribution Bar Chart**: Value labels, trendline, and highlighted Interquartile Range (IQR).
-  * 📦 **Box & Whisker Plot**: 5-number summary ($MIN, Q_1, MEDIAN, Q_3, MAX$) with diamond mean marker.
-  * 📈 **Frequency Histogram**: Dynamic class intervals and frequency counts.
-* **Comprehensive Statistical Metrics**: Mean ($\bar{x}$), Median, Mode, Sample and Population Standard Deviation ($\sigma, s$), Variance ($s^2$), Count ($N$), Sum ($\Sigma x$), Range, and Quartiles ($Q_1, Q_3, \text{IQR}$).
-
-### 13. 🎓 GATE Virtual Calculator
-* **Official TCS iON Exam Replica**: Pixel-accurate simulation of the virtual scientific calculator provided during the Graduate Aptitude Test in Engineering (GATE).
-* **Dual Display Screens**: Upper formula sequence line and lower active numeric operand/result box.
-* **Complete 11-Column Keypad**: 6 columns of scientific functions + 5 columns of arithmetic numpad keys matching the official exam interface.
-* **Hyperbolic & Inverse Functions**: `sinh`, `cosh`, `tanh`, `sinh⁻¹`, `cosh⁻¹`, `tanh⁻¹`.
-* **Trigonometry with DEG/RAD Modes**: `sin`, `cos`, `tan`, `sin⁻¹`, `cos⁻¹`, `tan⁻¹`.
-* **Triple Logarithms & Powers**: `ln`, `log` (base 10), `log₂x` (base 2), `logyx` (base $y$), $e^x$, $10^x$, $\text{Exp}$, $x^2$, $x^3$, $x^y$, $\sqrt{x}$, $\sqrt[3]{x}$, $\sqrt[y]{x}$.
-* **Full Memory Bank**: `MC` (Clear), `MR` (Recall), `MS` (Store), `M+` (Add), `M-` (Subtract) with active memory badge.
-* **Dual Device Optimization**: 1:1 authentic desktop exam layout and adaptive touch-friendly mobile layout for seamless practice on phones and laptops.
-* **Built-in Exam Guidelines**: Official TCS iON user manual and operator precedence rules.
+</details>
 
 ---
 
-## 📱 1-Click Multi-Platform Installation (PWA)
+## Official GATE Virtual Calculator
 
-CalVerse Pro is configured as a standalone Progressive Web Application:
+CalVerse includes a dedicated **TCS iON GATE Virtual Calculator** (`src/features/gate.js` + `assets/css/features/gate.css`) modeled on the official examination interface:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       CALVERSE PRO - PWA ECOSYSTEM                         │
-├────────────────────┬────────────────────┬───────────────────────────────────┤
-│     Android        │   iOS (Apple)      │      Desktop (Windows / Mac)      │
-│  Tap Chrome menu ⋮ │ Tap Safari Share 📤│ Click Install Icon in address bar │
-│  ➔ "Install app"   │➔ "Add to Home"     │ or click standalone launcher      │
-└────────────────────┴────────────────────┴───────────────────────────────────┘
+| Feature | Exam Behavior Implemented |
+| :--- | :--- |
+| **Dual Display Boxes** | Upper read-only expression trace (without trailing `=`) paired with the lower operand/result box |
+| **Postfix Unary Ops** | Enter operand first, then apply unary key (e.g., `30` $\rightarrow$ `sin` renders `sind(30)` and `0.5`) |
+| **Binary Exam Operators** | Base-$y$ log (`logᵧx`), $y$-th root (`ʸ√x`, supporting odd negative roots like `-8 ʸ√x 3 = -2`), `mod`, and scientific `Exp` (`2 Exp 3 +/- = 0.002`) |
+| **Percent & Precedence** | Exam-accurate stack precedence machine (`opCodeArray` / `stackArray` / `openArray`) and `%` handling (`200 + 10 % = 201`) |
+| **Special Trigonometry & Domain** | Exact special angles (`sind(180) = 0`, `cosd(90) = 0`, `tand(90) = Math Error`), Lanczos Gamma for decimal factorials (`2.5!`), and `Math Error`/`Infinity` lock until `C` |
+| **Memory & Layout** | `MC`, `MR`, `MS`, `M+`, `M-` with active `M` badge; 11-column desktop grid + adaptive phone exam layout + built-in **Help** modal |
+| **Exam Discipline** | Hardware keyboard input is intentionally disabled inside GATE mode to mirror official exam conditions |
+
+---
+
+## Offline PWA & Installation
+
+CalVerse ships with a Network-First Service Worker (`sw.js`, cache `'calverse-v7.0.2'`) and W3C Web App Manifest (`manifest.json`).
+
+| Platform | How to Install as a Standalone App |
+| :--- | :--- |
+| **Android (Chrome / Edge)** | Tap **Install App** in CalVerse (or browser menu `⋮`) $\rightarrow$ **Install app** |
+| **Desktop (Chrome / Edge)** | Click the install icon in the browser address bar or **Install App** $\rightarrow$ **Install Now** |
+| **iPhone / iPad (Safari)** | Tap the **Share** button $\rightarrow$ **Add to Home Screen** |
+
+### Offline Capabilities
+* **Full Asset Precache**: All **58** local HTML, CSS (`23` files), JS (`27` files), manifest, and icon assets are cached on Service Worker installation.
+* **Safe Offline Fallbacks**: Offline navigations fall back to cached `./index.html` / `./`; uncached external font stylesheets or live FX API requests resolve clean offline fallback `Response` objects so cached features continue operating offline without crashes.
+* **Live Connection Indicator**: The footer badge automatically updates between `Offline Ready` / `Online` and `Offline Mode • Cached` on network state changes.
+
+---
+
+## Architecture & Security
+
+```mermaid
+flowchart TB
+    UI["Shell and Views (index.html)"] --> Facade["CalVerseFacade (window.CalVerse - Object.freeze)"]
+    UILayer["UI Controllers (navigation, keyboard, theme, pwa, clock)"] --> Facade
+    Facade --> UILayer
+    Facade --> Engines["13 OOP Feature Engines (BaseCalculator, Standard, Scientific, GATE, Graphing, Financial, Converter, Programmer, Health, Date, Time, Discount, Equations, Statistics)"]
+    Engines --> Core["Core Services (StateManager, MathEvaluator, StorageEngine, SoundFx, DOM and Format Utils)"]
+    SW["Service Worker (sw.js - 58 Precached Assets)"] -. "Offline Cache and Network Sync" .-> UI
 ```
 
-* **Instant Offline Boot**: All application assets are pre-cached by `sw.js` for zero-connectivity operation.
-* **Background Sync**: Silently fetches fresh currency rates and updates caches upon internet reconnection.
-* **Persistent Local State**: Theme preferences, audio toggles, and calculation logs are persisted in `localStorage`.
+### Engineering Design & Defensive Controls
+* **Object-Oriented Inheritance & Encapsulation**: `BaseCalculator` guards against direct abstract instantiation (`new.target === BaseCalculator`) and tracks initialization (`#initialized` / `markInitialized()`). `ScientificCalculator` extends `StandardCalculator`, reusing memory registers, display synchronization, and history management.
+* **Tamper-Resistant Global Facade**: `window.CalVerse` is frozen via `Object.freeze(new CalVerseFacade())` (`src/main.js`) to prevent prototype/global mutation while keeping inline handlers modular.
+* **Validated & Sandboxed Math Evaluation**: `MathEvaluator` (`src/core/math.js`) enforces a `2000`-character payload cap, rejects forbidden script identifiers (`#FORBIDDEN_KEYWORDS`), transforms nested mathematical calls with balanced parenthesis matching, validates remaining tokens against a strict numeric/`Math.*` whitelist, and executes inside a strict sandbox shadowing sensitive browser globals (`window`, `document`, `fetch`, `localStorage`, etc.).
+* **XSS Escaping**: History records, stopwatch lap badges, equation step breakdowns, and DOM interpolations pass through `escapeHtml()` (`src/core/dom.js`).
 
 ---
 
-## ⌨️ Hardware Keyboard Shortcuts Reference
+<details>
+<summary><strong>Hardware Keyboard Shortcuts Reference</strong></summary>
 
-CalVerse Pro includes responsive hardware keyboard routing:
-
-| Key | Action | Supported Modes |
+| Key / Combo | Action | Active Modes |
 | :--- | :--- | :--- |
-| `0` - `9` | Input Digits | Standard & Scientific |
-| `.` or `,` | Decimal Separator | Standard & Scientific |
-| `+`, `-`, `*`, `/` | Arithmetic Operators ($+, -, \times, \div$) | Standard & Scientific |
-| `Enter` or `=` | Calculate Expression / Solve / Plot | All Keypads |
-| `Backspace` | Delete last character | All Keypads |
-| `Escape` or `Delete` | Clear Active Expression (`C` / `AC`) | All Keypads |
-| `c` or `C` | Clear Current Value | Standard & Scientific |
-| `(` and `)` | Parentheses Grouping | Standard & Scientific |
-| `%` | Percentage Calculation | Standard & Scientific |
-| `^` | Exponentiation ($x^y$) | Scientific |
-| `h` or `H` | **Toggle Calculation History Drawer** | Global Hotkey |
-| `Escape` | Close History Drawer or Active Modal | Global Hotkey |
-| `0` - `9`, `A` - `F` | Hexadecimal & Decimal Digits | Programmer |
+| `0`–`9`, `.`, `,` | Numeric & decimal entry (`A`–`F` in Programmer) | Standard, Scientific, Programmer |
+| `+`, `-`, `*`, `/` | Binary operators (`+`, `−`, `×`, `÷`) | Standard, Scientific |
+| `(`, `)`, `%`, `^` | Parentheses, percentage, power | Standard, Scientific |
+| `p` / `P`, `e` / `E`, `!`, `l` / `L` | Insert $\pi$, Euler's $e$, factorial (`n!`), natural log (`ln`) | Scientific |
+| `Enter` / `=` | Evaluate active calculation or re-plot graph | Standard, Scientific, Programmer, Graphing |
+| `Backspace` | Delete trailing character | Standard, Scientific, Programmer |
+| `Escape` / `Delete` / `c` | Clear active value (`Escape` also closes open drawer/modal) | Standard, Scientific, Programmer, Global |
+| `h` / `H` | Toggle calculation History drawer | Global (when not focused in an input) |
 
----
+</details>
 
-## 🛡️ Core Engineering & Security Principles
+<details>
+<summary><strong>Project Structure (58 Precached Assets & Documentation)</strong></summary>
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        CALVERSE PRO OOP ARCHITECTURE                        │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  [UI Layer]         navigation.js │ keyboard.js │ theme.js │ pwa.js         │
-│                           │               │          │         │            │
-│  [Facade API]       window.CalVerse (CalVerseFacade - Frozen Global API)    │
-│                           │                                                 │
-│  [Feature Engines]  StandardCalculator  ─── inherits ───► BaseCalculator    │
-│                     ScientificCalculator ─── inherits ───► StandardCalc     │
-│                     GraphingEngine, FinancialEngine, ProgrammerEngine...    │
-│                           │                                                 │
-│  [Core Services]    StateManager (Singleton) │ MathParser │ SoundFx         │
-│                     StorageEngine (XSS Safe) │ DOMUtilities                │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-1. **Object-Oriented Programming (OOP)**:
-   * **Inheritance**: `ScientificCalculator` inherits core arithmetic and memory registers from `StandardCalculator`, which in turn inherits from `BaseCalculator`.
-   * **Encapsulation**: State buffers (`std`, `sci`, `prog`, `health`) are strictly encapsulated inside the `StateManager` singleton class.
-   * **Polymorphism**: Unified lifecycle hooks (`mount()`, `updateDisplay()`, `playFeedback()`) across all engines.
-   * **Facade Pattern**: All internal engines are aggregated into a frozen `CalVerse` namespace attached to `window.CalVerse`, preventing prototype tampering.
-
-2. **Security Hardening**:
-   * **XSS Immunization**: All dynamic HTML insertions (such as calculation history items and formulas) are sanitized through a strict `escapeHtml()` utility.
-   * **Zero `eval()` Policy**: Mathematical evaluation uses a custom recursive tokenizer and operator-precedence parser rather than dangerous JavaScript `eval()` or `Function()` constructs.
-
-3. **Performance Optimization**:
-   * **60 FPS Hardware Acceleration**: Slide-out drawers and modals utilize CSS `transform: translateX()` and `will-change` hints for smooth GPU rendering.
-   * **Event Debouncing**: Drawer toggles and modal triggers include debounce guards to eliminate double-firing from rapid taps or mixed inline/script listeners.
-
----
-
-## 📂 Project Architecture
-
-```
+```text
 Calculator/
 ├── assets/
 │   ├── css/
-│   │   ├── core/
-│   │   │   ├── reset.css              # Cross-browser CSS baseline normalization
-│   │   │   └── variables.css          # Design system tokens (Dark/Light palettes, spacing)
-│   │   ├── features/                  # 12 Modular Feature Stylesheets
-│   │   │   ├── converter.css          # Unit converter grid & card styling
-│   │   │   ├── date.css               # Date picker & countdown card layouts
-│   │   │   ├── discount.css           # Discount summary & receipt card styles
-│   │   │   ├── equations.css          # Math equation rendering & step-by-step boxes
-│   │   │   ├── financial.css          # Loan amortization, SIP & currency converter UI
-│   │   │   ├── gate.css               # GATE virtual calculator TCS iON window & keypads
-│   │   │   ├── graphing.css           # 2D Canvas graphing viewport & control HUD
-│   │   │   ├── health.css             # BMI gauge & calorie recommendation cards
-│   │   │   ├── programmer.css         # Programmer bit-word grids & radix displays
-│   │   │   ├── standard.css           # Arithmetic keypad & memory indicator styling
-│   │   │   ├── statistics.css         # Data visualizer charts & metric summary chips
-│   │   │   └── time.css               # Time unit keypad, shift tracker & stopwatch
-│   │   ├── ui/                        # 7 Application Shell Stylesheets
-│   │   │   ├── display.css            # Result screens, expression lines & cursors
-│   │   │   ├── footer.css             # Mobile utility bar & bottom controls
-│   │   │   ├── header.css             # Top app bar, live titles & action buttons
-│   │   │   ├── keypad.css             # Universal button grid & tactile press states
-│   │   │   ├── layout.css             # Fluid responsive shell & viewport grid
-│   │   │   ├── modals.css             # History slide drawer, install sheet & toasts
-│   │   │   └── sidebar.css            # Navigation drawer, clock & constant chips
-│   │   ├── responsive.css             # Adaptive breakpoint rules for all devices
-│   │   └── style.css                  # Master CSS orchestrator (@import bundle)
-│   └── icons/
-│       ├── favicon.svg                # Scalable vector brand emblem
-│       ├── icon-192.png               # 192x192 PWA launcher icon
-│       └── icon-512.png               # 512x512 high-resolution PWA launcher icon
+│   │   ├── core/                # reset.css, variables.css (dark/light tokens)
+│   │   ├── features/            # converter, date, discount, equations, financial,
+│   │   │                        # gate, graphing, health, programmer, standard,
+│   │   │                        # statistics, time (12 feature stylesheets)
+│   │   ├── ui/                  # display, footer, header, keypad, layout,
+│   │   │                        # modals, sidebar (7 shell stylesheets)
+│   │   ├── responsive.css       # Mobile & tablet breakpoints
+│   │   └── style.css            # Master @import entry point
+│   └── icons/                   # favicon.ico, favicon.svg, icon-192.png, icon-512.png
 ├── src/
-│   ├── core/                          # Foundation Services & State Singleton
-│   │   ├── constants.js               # Application constants, currencies & mode titles
-│   │   ├── dom.js                     # Safe DOM manipulation & XSS-hardened utilities
-│   │   ├── format.js                  # Internationalized number formatting & rounding
-│   │   ├── math.js                    # Math evaluator, token parser & trig engines
-│   │   ├── sound.js                   # Web Audio API procedural sound synthesizer
-│   │   ├── state.js                   # Centralized StateManager Singleton
-│   │   └── storage.js                 # Web Storage persistence & history serialization
-│   ├── features/                      # 14 Object-Oriented Feature Engines
-│   │   ├── base.js                    # BaseCalculator abstract parent class
-│   │   ├── standard.js                # Standard arithmetic & history manager
-│   │   ├── scientific.js              # Scientific, trigonometric & power operations
-│   │   ├── gate.js                    # Official GATE Virtual Calculator TCS iON engine
-│   │   ├── graphing.js                # HTML5 2D Canvas function plotter
-│   │   ├── financial.js               # Loan EMI, SIP & live exchange rate converter
-│   │   ├── converter.js               # 7-category reactive unit conversion engine
-│   │   ├── programmer.js              # Multi-radix & bitwise logical manipulator
-│   │   ├── health.js                  # BMI gauge, BMR & calorie computation
-│   │   ├── date.js                    # Date differential & exact age solver
-│   │   ├── time.js                    # Time arithmetic, shift calculator & stopwatch
-│   │   ├── discount.js                # Discount, sales tax & bill splitting engine
-│   │   ├── equations.js               # Quadratic, 2x2 linear & fraction algebra solver
-│   │   └── statistics.js              # Multi-mode statistical analyzer & chart renderer
-│   ├── ui/                            # User Interface Controllers
-│   │   ├── clock.js                   # Live sidebar digital clock & calendar ticker
-│   │   ├── keyboard.js                # Global hardware keyboard shortcut router
-│   │   ├── navigation.js              # App shell router, drawer toggles & view swapper
-│   │   ├── pwa.js                     # PWA install prompt & standalone detection
-│   │   └── theme.js                   # Dark/Light theme manager & persistent storage
-│   └── main.js                        # Application bootstrapper & global CalVerse facade
-├── favicon.ico                        # Multi-resolution native browser favicon
-├── index.html                         # High-performance semantic application shell
-├── manifest.json                      # W3C Web App Manifest for mobile & desktop
-├── sw.js                              # Offline-first Service Worker with auto-sync
-├── LICENSE                            # MIT Open Source License
-└── README.md                          # Comprehensive project documentation
+│   ├── core/                    # constants.js, dom.js, format.js, math.js,
+│   │                            # sound.js, state.js, storage.js
+│   ├── features/                # base.js + 13 OOP engines: standard, scientific, gate,
+│   │                            # graphing, financial, converter, programmer, health,
+│   │                            # date, time, discount, equations, statistics
+│   ├── ui/                      # clock.js, keyboard.js, navigation.js, pwa.js, theme.js
+│   └── main.js                  # Boot orchestrator & frozen window.CalVerse facade
+├── favicon.ico
+├── index.html                   # Single-page application shell
+├── manifest.json                # W3C Web App Manifest
+├── sw.js                        # Offline-first Service Worker (calverse-v7.0.2)
+├── LICENSE                      # MIT License
+└── README.md
 ```
 
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Language & Architecture** | Pure Vanilla JavaScript (ES6+ Modules, Object-Oriented Programming, Facade Pattern) |
-| **Styling & Theming** | Semantic Vanilla CSS3, CSS Custom Properties (Variables), Fluid CSS Grid & Flexbox |
-| **Web Standards & APIs** | HTML5 Canvas API, Web Audio API, Service Worker API, Cache Storage API, Web Storage (`localStorage`) |
-| **Network & Data** | Open Exchange Rates API (with offline cache fallback) |
-| **PWA & Native Integration** | W3C Web App Manifest (`manifest.json`), WebAPK standalone execution |
-| **Dependencies** | **0 External Dependencies** (Zero third-party runtime scripts, zero build steps) |
+</details>
 
 ---
 
-## 🌐 Browser & Platform Compatibility
+## Release Milestones
 
-| Platform / Browser | Support Status | Native Installable (PWA) | Offline Mode |
-| :--- | :---: | :---: | :---: |
-| **Google Chrome** (Desktop & Android) | ✅ Supported | ✅ Yes (WebAPK) | ✅ Yes |
-| **Microsoft Edge** (Windows & Mac) | ✅ Supported | ✅ Yes (Desktop App) | ✅ Yes |
-| **Apple Safari** (iOS & macOS) | ✅ Supported | ✅ Yes (Add to Home) | ✅ Yes |
-| **Mozilla Firefox** (Desktop & Android) | ✅ Supported | ✅ Yes | ✅ Yes |
-| **Brave, Opera, Vivaldi** | ✅ Supported | ✅ Yes | ✅ Yes |
-
----
-
-## 🚀 Version History & Milestones
-
-| Version | Milestone & Feature Highlights |
+| Version | Highlights |
 | :---: | :--- |
-| **v7.0** | • Added the **Official GATE Virtual Calculator (TCS iON Engine)** with dual authentic desktop and adaptive mobile layouts.<br>• Added **Ceiling (`ceil`), Floor (`floor`), Decimal / Fractional Value (`frac`), Rounding (`round`), and Modulo (`mod`)** to Scientific Calculator.<br>• Complete **Mobile View Ergonomics**: Upward-shifted layout, circular buttons, negative bottom space, pull-to-refresh deadzone unblocking, and robust theme/mode drawers.<br>• Full hyperbolic trigonometric function suite (`sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`). |
-| **v6.0** | Complete modular ES6+ OOP architecture refactor, unified tamper-proof `CalVerse` global facade, hardened math evaluation sandbox, and high-contrast Light Theme. |
-| **v5.0** | Full Progressive Web App (PWA) offline engine with `sw.js` precaching and multi-platform installation modals. |
-| **v4.0** | Added Financial Suite (Loan EMI, Compound Growth, Live Currency API) and 7-category Unit Converter. |
-| **v3.0** | Added 2D Canvas Graphing engine and Multi-Radix Programmer Calculator. |
-| **v2.0** | Scientific Calculator, trigonometric evaluation, logarithms, and calculation history drawer. |
-| **v1.0** | Initial release: Standard arithmetic calculator with persistent registers. |
+| **v7.0.2** | Comprehensive desktop, mobile (`360px`), offline SW, and engine hardening pass: fixed `sw.js` offline fallback `Response` handling, early `beforeinstallprompt` capture, live footer online/offline indicator, mobile `.sidebar`/header `z-index` layering, `.toast.show` rendering, wrapped tab bars, `%`/`( )`/`e -> ln`/`mod`/`fact` evaluation, and DOM/facade bindings across Financial, Date, Health, Time/Stopwatch, Programmer, Converter, Equations, and Statistics. |
+| **v7.0.1** | Updated **GATE Virtual Calculator** to match official TCS iON `oscZenoedited.js` behavior (postfix unary rules, `logᵧx`, `ʸ√x` negative odd roots, `Exp`, `mod`, exam `%`, Lanczos Gamma factorials, dual layout & exam guidelines). |
+| **v7.0** | Added **GATE Virtual Calculator**, Scientific **Ceiling (`ceil`) / Floor (`floor`) / Decimal (`frac`) / Round / Modulo** operations, and circular mobile phone ergonomics. |
+| **v6.0** | Refactored entire suite to modular ES6+ OOP classes, frozen `CalVerse` facade API, hardened `MathEvaluator`, and added crisp Light Theme. |
+| **v5.0** | Introduced offline-first PWA support (`sw.js`, `manifest.json`) and cross-platform install modal. |
+| **v1.0 – v4.0** | Built Standard, Scientific, 2D Graphing, Programmer, Financial & FX, Unit Converter, Health, Date, Time, Discount/Tip, Equations, and Statistics modules. |
 
 ---
 
-## 🚀 Local Development Setup
+## Local Development
 
-To test and run CalVerse Pro locally on your machine, clone the repository and serve it using any lightweight static web server:
+Zero install or build step required — clone and serve over any static HTTP server (HTTPS or `localhost` is required for Service Worker testing):
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/eleshkapri/Calculator.git
-
-# 2. Enter the project directory
 cd Calculator
 
-# 3. Start a local server (choose any preferred method)
-# Option A: Node.js (npx)
-npx serve .
-
-# Option B: Python 3
+# Option 1: Python
 python -m http.server 3000
 
-# Option C: VS Code
-# Open with Live Server extension
+# Option 2: Node.js
+npx serve .
 ```
 
-Open `http://localhost:3000` (or your server's assigned port) in your web browser.
+Then open `http://localhost:3000` in your browser.
 
 ---
 
-## 🤝 Contributing
+## Contributing & License
 
-Contributions, feedback, and suggestions are welcome!
-1. **Fork** the repository: [https://github.com/eleshkapri/Calculator](https://github.com/eleshkapri/Calculator)
-2. **Create** your feature branch: `git checkout -b feature/NewFeature`
-3. **Commit** your modifications: `git commit -m 'feat: Add NewFeature'`
-4. **Push** to your branch: `git push origin feature/NewFeature`
-5. **Open** a Pull Request on GitHub.
+Contributions and bug reports are welcome via [Issues](https://github.com/eleshkapri/Calculator/issues) and [Pull Requests](https://github.com/eleshkapri/Calculator/pulls).
 
----
-
-## 👨‍💻 Author & License
-
-**Elesh Kapri**
-* GitHub: [@eleshkapri](https://github.com/eleshkapri)
-* Live Web App: [CalVerse](https://calverse-esk.vercel.app/)
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for complete details.
+Built by **[Elesh Kapri](https://github.com/eleshkapri)** • Live at **[calverse-esk.vercel.app](https://calverse-esk.vercel.app/)** • Licensed under the **[MIT License](LICENSE)**.
