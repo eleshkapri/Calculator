@@ -176,6 +176,7 @@ export class CalVerseFacade {
         this.gateMemSub = () => GateEngine.memSub();
         this.gateOpenHelp = () => GateEngine.openHelp();
         this.gateCloseHelp = () => GateEngine.closeHelp();
+        this.gateToggleMinimize = () => GateEngine.toggleMinimize();
         this.gateSetMobileLayout = (mode) => GateEngine.setMobileLayout(mode);
 
         // Install Modal & Platform API

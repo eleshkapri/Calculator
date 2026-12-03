@@ -812,6 +812,10 @@
         font-size: 0.85rem;
     }
 
+    .gate-keypad-container:not(.gate-exam-view) .gate-btn-min {
+        font-size: 0.76rem;
+    }
+
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-num,
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-op,
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-danger {
@@ -1000,6 +1004,9 @@
     .gate-keypad-container:not(.gate-exam-view) .gate-btn {
         height: 35px;
         font-size: 0.78rem;
+    }
+    .gate-keypad-container:not(.gate-exam-view) .gate-btn-min {
+        font-size: 0.7rem;
     }
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-num,
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-op,

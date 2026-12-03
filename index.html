@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7.0">
+    <link rel="stylesheet" href="assets/css/style.css?v=7.0.1">
     <script>
         // Theme Boot: Remember last mood, first visit follows OS
         (function() {
@@ -1561,7 +1561,7 @@
 
                 <!-- 13. GATE VIRTUAL CALCULATOR (OFFICIAL TCS iON REPLICA) -->
                 <section class="calculator-view" id="view-gate">
-                    <div class="gate-card">
+                    <div class="gate-card" id="gateCard">
                         <!-- Official Blue Window Header -->
                         <div class="gate-window-header">
                             <div class="gate-header-left">
@@ -1570,17 +1570,20 @@
                             </div>
                             <div class="gate-header-right">
                                 <button type="button" class="gate-help-btn" onclick="CalVerse.gateOpenHelp()" title="Official GATE Calculator Instructions">Help</button>
-                                <button type="button" class="gate-window-ctrl" title="Minimize">−</button>
+                                <button type="button" class="gate-window-ctrl" id="gateMinBtn" onclick="CalVerse.gateToggleMinimize()" title="Minimize">−</button>
                                 <button type="button" class="gate-window-ctrl" onclick="CalVerse.switchMode('standard')" title="Close">✕</button>
                             </div>
                         </div>
 
                         <!-- Card Body -->
-                        <div class="gate-body">
+                        <div class="gate-body" id="gateBody">
                             <!-- Dual Display Screens -->
                             <div class="gate-display-panel">
-                                <input type="text" class="gate-expr-box" id="gateExpr" readonly placeholder="" aria-label="GATE Expression formula">
-                                <input type="text" class="gate-result-box" id="gateDisplay" value="0" readonly aria-label="GATE Result Display">
+                                <input type="text" class="gate-expr-box" id="gateExpr" readonly aria-label="GATE Expression formula">
+                                <input type="text" class="gate-result-box" id="gateDisplay" value="0" maxlength="30" readonly aria-label="GATE Result Display">
+                                <div class="gate-memory-row">
+                                    <span class="gate-mem-indicator memoryhide" id="gateMemoryIndicator">M</span>
+                                </div>
                             </div>
 
                             <!-- Toolbar: Mod, Deg/Rad, Memory Keys -->
@@ -1589,17 +1592,16 @@
                                     <button type="button" class="gate-btn gate-btn-mod" onclick="CalVerse.gateInputVal('mod')" title="Modulo (mod)">mod</button>
                                     <div class="gate-angle-group">
                                         <label class="gate-radio-label">
-                                            <input type="radio" name="gateAngle" id="gateRadioDeg" checked onchange="CalVerse.gateSetAngleMode('DEG')">
+                                            <input type="radio" name="gateAngle" id="gateRadioDeg" value="deg" checked onchange="CalVerse.gateSetAngleMode('DEG')">
                                             <span>Deg</span>
                                         </label>
                                         <label class="gate-radio-label">
-                                            <input type="radio" name="gateAngle" id="gateRadioRad" onchange="CalVerse.gateSetAngleMode('RAD')">
+                                            <input type="radio" name="gateAngle" id="gateRadioRad" value="rad" onchange="CalVerse.gateSetAngleMode('RAD')">
                                             <span>Rad</span>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="gate-toolbar-right">
-                                    <span class="gate-mem-indicator" id="gateMemoryIndicator"></span>
                                     <button type="button" class="gate-btn gate-btn-mem" onclick="CalVerse.gateMemClear()" title="Memory Clear (MC)">MC</button>
                                     <button type="button" class="gate-btn gate-btn-mem" onclick="CalVerse.gateMemRecall()" title="Memory Recall (MR)">MR</button>
                                     <button type="button" class="gate-btn gate-btn-mem" onclick="CalVerse.gateMemStore()" title="Memory Store (MS)">MS</button>
@@ -1620,53 +1622,53 @@
                                     <!-- Left 6 Columns: Scientific Functions -->
                                     <div class="gate-sci-section">
                                         <!-- Row 1 -->
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sinh')" title="Hyperbolic Sine">sinh</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cosh')" title="Hyperbolic Cosine">cosh</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('tanh')" title="Hyperbolic Tangent">tanh</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('Exp')" title="Scientific Exponent (Exp)">Exp</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('(')" title="Open Parenthesis">(</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal(')')" title="Close Parenthesis">)</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('sinh')">sinh</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('cosh')">cosh</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('tanh')">tanh</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('Exp')">Exp</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('(')">(</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal(')')">)</button>
 
                                         <!-- Row 2 -->
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('asinh')" title="Inverse Hyperbolic Sine">sinh⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('acosh')" title="Inverse Hyperbolic Cosine">cosh⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('atanh')" title="Inverse Hyperbolic Tangent">tanh⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('log2')" title="Base-2 Logarithm">log₂x</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('ln')" title="Natural Logarithm (base e)">ln</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('log')" title="Common Logarithm (base 10)">log</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('asinh')"><span>sinh</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('acosh')"><span>cosh</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('atanh')"><span>tanh</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('log2')"><span>log</span><sub>2</sub><span>x</span></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('ln')">ln</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('log')">log</button>
 
                                         <!-- Row 3 -->
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('π')" title="Pi Constant (3.14159...)">π</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('e')" title="Euler Constant (2.71828...)">e</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('fact')" title="Factorial (n!)">n!</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('logyx')" title="Logarithm Base y">logyx</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('exp')" title="Exponential e^x">eˣ</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('tenPow')" title="10 to the power x">10ˣ</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('π')">π</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputVal('e')">e</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('fact')">n!</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('logyx')"><span>log</span><sub>y</sub><span>x</span></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('exp')"><span>e</span><sup>x</sup></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('tenPow')"><span>10</span><sup>x</sup></button>
 
                                         <!-- Row 4 -->
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sin')" title="Sine">sin</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cos')" title="Cosine">cos</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('tan')" title="Tangent">tan</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('pow')" title="x to power y (xʸ)">xʸ</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cube')" title="Cube (x³)">x³</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sqr')" title="Square (x²)">x²</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('sin')">sin</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('cos')">cos</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('tan')">tan</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('pow')"><span>x</span><sup>y</sup></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cube')"><span>x</span><sup>3</sup></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sqr')"><span>x</span><sup>2</sup></button>
 
                                         <!-- Row 5 -->
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('asin')" title="Inverse Sine (sin⁻¹)">sin⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('acos')" title="Inverse Cosine (cos⁻¹)">cos⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('atan')" title="Inverse Tangent (tan⁻¹)">tan⁻¹</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('yroot')" title="y-th Root of x">ʸ√x</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cbrt')" title="Cube Root (³√x)">³√x</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('abs')" title="Absolute Value (|x|)">|x|</button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('asin')"><span>sin</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('acos')"><span>cos</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn gate-btn-min" onclick="CalVerse.gateInputFunc('atan')"><span>tan</span><sup>-1</sup></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('yroot')"><sup>y</sup><span>√x</span></button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('cbrt')">∛</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('abs')">|x|</button>
                                     </div>
 
                                     <!-- Right 5 Columns: Numpad & Arithmetic Operators -->
                                     <div class="gate-num-section">
                                         <!-- Row 1 -->
-                                        <button type="button" class="gate-btn gate-btn-danger gate-span-2" onclick="CalVerse.gateBackspace()" title="Backspace">←</button>
-                                        <button type="button" class="gate-btn gate-btn-danger" onclick="CalVerse.gateClear()" title="Clear All (C)">C</button>
-                                        <button type="button" class="gate-btn gate-btn-danger" onclick="CalVerse.gateToggleSign()" title="Toggle Sign (+/-)">+/-</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sqrt')" title="Square Root (√)">√</button>
+                                        <button type="button" class="gate-btn gate-btn-danger gate-span-2" onclick="CalVerse.gateBackspace()" aria-label="Backspace">←</button>
+                                        <button type="button" class="gate-btn gate-btn-danger" onclick="CalVerse.gateClear()">C</button>
+                                        <button type="button" class="gate-btn gate-btn-danger" onclick="CalVerse.gateToggleSign()">+/-</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('sqrt')">√</button>
 
                                         <!-- Row 2 -->
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('7')">7</button>
@@ -1680,14 +1682,14 @@
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('5')">5</button>
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('6')">6</button>
                                         <button type="button" class="gate-btn gate-btn-op" onclick="CalVerse.gateInputVal('*')">*</button>
-                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('inv')" title="Reciprocal (1/x)">1/x</button>
+                                        <button type="button" class="gate-btn" onclick="CalVerse.gateInputFunc('inv')">1/x</button>
 
                                         <!-- Row 4 -->
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('1')">1</button>
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('2')">2</button>
                                         <button type="button" class="gate-btn gate-btn-num" onclick="CalVerse.gateInputVal('3')">3</button>
                                         <button type="button" class="gate-btn gate-btn-op" onclick="CalVerse.gateInputVal('-')">-</button>
-                                        <button type="button" class="gate-btn gate-btn-equals" onclick="CalVerse.gateCalculate()" title="Calculate (=)">=</button>
+                                        <button type="button" class="gate-btn gate-btn-equals" onclick="CalVerse.gateCalculate()">=</button>
 
                                         <!-- Row 5 -->
                                         <button type="button" class="gate-btn gate-btn-num gate-span-2" onclick="CalVerse.gateInputVal('0')">0</button>
@@ -1801,33 +1803,41 @@
                 <button type="button" class="gate-help-close" onclick="CalVerse.gateCloseHelp()" aria-label="Close Help">✕</button>
             </div>
             <div class="gate-help-content">
-                <h4>1. Examination Overview</h4>
-                <p>This is the official simulation of the virtual scientific calculator provided by <strong>TCS iON</strong> during the online Graduate Aptitude Test in Engineering (GATE). Physical calculators are strictly prohibited in the exam hall.</p>
+                <h4>Calculator Instructions</h4>
+                <p>Allows you to perform basic and complex mathematical operations such as modulus, square root, cube root, trigonometric, exponential, logarithmic, hyperbolic functions, etc. Provided by <strong>TCS iON</strong> during the online GATE examination.</p>
 
-                <h4>2. Display Windows</h4>
+                <h4>Postfix &amp; Exam Input Guide</h4>
                 <ul>
-                    <li><strong>Upper Formula Display:</strong> Shows the active mathematical formula sequence and open parentheses.</li>
-                    <li><strong>Lower Result Display:</strong> Shows the current numeric operand or final evaluated result.</li>
+                    <li><strong>Unary Functions (Postfix):</strong> Enter the number first, then tap the function (e.g. <code>30</code> → <code>sin</code> displays <code>sind(30)</code> in the upper box and <code>0.5</code> in the answer box).</li>
+                    <li><strong><code>log<sub>y</sub>x</code> (Base <em>y</em> Log of <em>x</em>):</strong> Enter <em>x</em> first, tap <code>log<sub>y</sub>x</code>, enter base <em>y</em>, then <code>=</code> (e.g. <code>8</code> → <code>log<sub>y</sub>x</code> → <code>2</code> → <code>=</code> gives <code>3</code>).</li>
+                    <li><strong><code><sup>y</sup>√x</code> (y-th Root):</strong> Enter <em>x</em> first, tap <code><sup>y</sup>√x</code>, enter root <em>y</em>, then <code>=</code> (e.g. <code>8</code> → <code><sup>y</sup>√x</code> → <code>3</code> → <code>=</code> gives <code>2</code>; supports negative odd roots).</li>
+                    <li><strong><code>Exp</code> (Scientific Power):</strong> Enter mantissa, tap <code>Exp</code>, enter exponent (use <code>+/-</code> after the digit for negative exponents), then <code>=</code> (e.g. <code>2</code> → <code>Exp</code> → <code>3</code> → <code>+/-</code> → <code>=</code> gives <code>0.002</code>).</li>
+                    <li><strong><code>%</code> (Percent):</strong> Computes <code>(first / 100) × second</code> (e.g. <code>200 + 10 % =</code> gives <code>201</code>).</li>
                 </ul>
 
-                <h4>3. Angular Modes</h4>
+                <h4>Do's</h4>
                 <ul>
-                    <li><strong>Deg (Degrees):</strong> Standard angle mode for <code>sin</code>, <code>cos</code>, <code>tan</code>, and inverse trigonometric functions.</li>
-                    <li><strong>Rad (Radians):</strong> Mathematical radian mode for calculus and scientific formulas.</li>
-                    <li><em>Note: Hyperbolic functions (<code>sinh</code>, <code>cosh</code>, <code>tanh</code>) operate strictly on real numbers independent of the angle mode.</em></li>
+                    <li>Be sure to press <strong>[C]</strong> when beginning a new calculation.</li>
+                    <li>Simplify an equation using parentheses <code>()</code> and other mathematical operators.</li>
+                    <li>Use the predefined operations such as <code>π</code>, <code>log</code>, <code>Exp</code> to save time during calculation.</li>
+                    <li>Use memory functions for cumulative totals: <strong>[MS]</strong> stores, <strong>[M+]</strong> adds, <strong>[M-]</strong> subtracts, <strong>[MR]</strong> recalls, and <strong>[MC]</strong> clears (<strong>M</strong> indicator shows below the answer box).</li>
+                    <li>Be sure to select the angle unit (<strong>Deg</strong> or <strong>Rad</strong>) before beginning any calculation. <em>(Default angle unit is Deg.)</em></li>
                 </ul>
 
-                <h4>4. Memory Keys</h4>
+                <h4>Don'ts</h4>
                 <ul>
-                    <li><strong>MC:</strong> Memory Clear - resets memory register to 0.</li>
-                    <li><strong>MS:</strong> Memory Store - stores current display value into memory.</li>
-                    <li><strong>MR:</strong> Memory Recall - places stored memory number into the display.</li>
-                    <li><strong>M+:</strong> Memory Add - adds current display value to stored memory.</li>
-                    <li><strong>M-:</strong> Memory Subtract - subtracts current display value from stored memory.</li>
+                    <li>Do not perform multiple operations together unintentionally.</li>
+                    <li>Do not leave parentheses unbalanced.</li>
+                    <li>Do not change the angle unit (Deg or Rad) while performing a calculation.</li>
                 </ul>
 
-                <h4>5. Precedence of Operations</h4>
-                <p>Standard mathematical operator precedence applies: Parentheses <code>()</code> &gt; Exponents &amp; Roots &gt; Multiplication/Division &gt; Addition/Subtraction.</p>
+                <h4>Limitations &amp; Precision</h4>
+                <ul>
+                    <li>Keyboard operation is disabled (matching GATE exam rules).</li>
+                    <li>Factorial output supports up to <code>n = 170</code> (and decimal values via the Gamma function); values above 170 return <code>Infinity</code>.</li>
+                    <li>Modulus (<code>mod</code>) provides best results for numbers with fewer than 15 digits.</li>
+                    <li>Supported range: <code>10<sup>-323</sup></code> to <code>10<sup>308</sup></code>. Errors display <code>Math Error</code> or <code>Infinity</code> until <strong>[C]</strong> is pressed.</li>
+                </ul>
             </div>
         </div>
     </div>
@@ -1835,6 +1845,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">Copied to clipboard!</div>
 
-    <script type="module" src="src/main.js?v=7.0"></script>
+    <script type="module" src="src/main.js?v=7.0.1"></script>
 </body>
 </html>
