@@ -52,7 +52,7 @@ export class GraphingCalculator extends BaseCalculator {
      */
     init() {
         if (this.isInitialized) {
-            this.render();
+            this.resize();
             return;
         }
         this.markInitialized();
@@ -61,6 +61,15 @@ export class GraphingCalculator extends BaseCalculator {
         if (!this.canvas) return;
         this.ctx = this.canvas.getContext('2d');
         this.resize();
+
+        if (typeof ResizeObserver === 'function' && this.canvas.parentElement) {
+            this._resizeObserver = new ResizeObserver(() => {
+                if (this.canvas?.closest('.calculator-view.active')) {
+                    this.resize();
+                }
+            });
+            this._resizeObserver.observe(this.canvas.parentElement);
+        }
 
         window.addEventListener('resize', () => this.resize());
 
@@ -126,8 +135,10 @@ export class GraphingCalculator extends BaseCalculator {
     resize() {
         if (!this.canvas || !this.canvas.parentElement) return;
         const rect = this.canvas.parentElement.getBoundingClientRect();
-        const w = rect.width || 600;
-        const h = rect.height || 420;
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const w = Math.floor(rect.width);
+        const h = Math.floor(rect.height);
 
         this.dpr = window.devicePixelRatio || 1;
         this.canvas.width = w * this.dpr;
@@ -135,8 +146,11 @@ export class GraphingCalculator extends BaseCalculator {
         this.canvas.style.width = `${w}px`;
         this.canvas.style.height = `${h}px`;
 
-        this.originX = w / 2;
-        this.originY = h / 2;
+        if (!this._hasSizedOnce) {
+            this._hasSizedOnce = true;
+            this.originX = w / 2;
+            this.originY = h / 2;
+        }
         this.render();
     }
 

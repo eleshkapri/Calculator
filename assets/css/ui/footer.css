@@ -11,8 +11,8 @@
 .app-footer {
     margin-top: auto;
     border-top: 1px solid var(--border-subtle);
-    background-color: var(--bg-surface);
-    padding: 24px 32px;
+    background-color: transparent;
+    padding: 12px 24px 14px 24px;
     color: var(--text-secondary);
 }
 
@@ -23,7 +23,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 8px;
+    gap: 3px;
 }
 
 .footer-brand {
@@ -35,15 +35,15 @@
 .footer-logo {
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-primary);
     letter-spacing: -0.3px;
 }
 
 .footer-badge {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    padding: 2px 7px;
+    padding: 1px 7px;
     border-radius: var(--radius-full);
     background: rgba(37, 99, 235, 0.12);
     color: var(--accent-primary);
@@ -51,9 +51,9 @@
 }
 
 .footer-tagline {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     color: var(--text-muted);
-    line-height: 1.4;
+    line-height: 1.3;
     margin: 0;
 }
 

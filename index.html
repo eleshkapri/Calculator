@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7.0.2">
+    <link rel="stylesheet" href="assets/css/style.css?v=7.0.3">
     <script>
         // Capture PWA install prompt early before module scripts finish loading
         window._deferredInstallPrompt = null;
@@ -241,7 +241,12 @@
                             <div class="result-line-wrapper">
                                 <input type="text" class="result-display" id="stdDisplay" value="0" readonly>
                                 <span class="blinking-cursor" id="stdCursor">|</span>
-                                <button class="copy-btn" id="stdCopyBtn" title="Copy result" aria-label="Copy result">📋</button>
+                                <button class="copy-btn" id="stdCopyBtn" title="Copy result" aria-label="Copy result">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
 
@@ -321,7 +326,12 @@
                             <div class="expression-line" id="sciExpression"></div>
                             <div class="result-line-wrapper">
                                 <input type="text" class="result-display" id="sciDisplay" value="0" readonly>
-                                <button class="copy-btn" id="sciCopyBtn" title="Copy result" aria-label="Copy result">📋</button>
+                                <button class="copy-btn" id="sciCopyBtn" title="Copy result" aria-label="Copy result">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
 
@@ -429,9 +439,9 @@
                             <div class="panel-section">
                                 <h3>Zoom & Pan</h3>
                                 <div class="graph-nav-buttons">
-                                    <button class="tool-btn" onclick="CalVerse.zoomGraph(1.25)">🔍+ Zoom In</button>
-                                    <button class="tool-btn" onclick="CalVerse.zoomGraph(0.8)">🔍− Zoom Out</button>
-                                    <button class="tool-btn" onclick="CalVerse.resetGraph()">🔄 Reset View</button>
+                                    <button class="tool-btn" onclick="CalVerse.zoomGraph(1.25)" title="Zoom In">+ Zoom</button>
+                                    <button class="tool-btn" onclick="CalVerse.zoomGraph(0.8)" title="Zoom Out">− Zoom</button>
+                                    <button class="tool-btn" onclick="CalVerse.resetGraph()" title="Reset View">Reset</button>
                                 </div>
                                 <div class="coordinates-hud" id="graphHud">Hover canvas to trace (x, y)</div>
                             </div>
@@ -938,7 +948,12 @@
                             <div class="time-result-display-wrapper">
                                 <span class="time-equals-symbol">=</span>
                                 <span class="time-result-val" id="timeKeypadResult">6hour 20min</span>
-                                <button class="copy-btn" onclick="CalVerse.copyTimeKeypadResult()" title="Copy time result">📋</button>
+                                <button class="copy-btn" onclick="CalVerse.copyTimeKeypadResult()" title="Copy time result" aria-label="Copy time result">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
                             </div>
                             <div class="time-unit-breakdown" id="timeKeypadBreakdown">
                                 <span>6.333 Hours</span> • <span>380 Minutes</span> • <span>22,800 Seconds</span>
@@ -1854,6 +1869,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">Copied to clipboard!</div>
 
-    <script type="module" src="src/main.js?v=7.0.2"></script>
+    <script type="module" src="src/main.js?v=7.0.3"></script>
 </body>
 </html>

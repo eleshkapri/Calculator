@@ -10,11 +10,11 @@
 
 .graphing-layout {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     width: 100%;
-    max-width: 1100px;
-    height: calc(100vh - 170px);
-    min-height: 520px;
+    max-width: 1120px;
+    height: calc(100vh - 165px);
+    min-height: 490px;
 }
 
 .graph-controls-panel {
@@ -113,20 +113,24 @@
 }
 
 .graph-nav-buttons {
-    display: flex;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     margin-bottom: 10px;
 }
 
 .tool-btn {
-    flex: 1;
+    width: 100%;
+    min-width: 0;
     background-color: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    padding: 8px 6px;
-    font-size: 0.75rem;
+    padding: 8px 4px;
+    font-size: 0.72rem;
     font-weight: 600;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: var(--transition);

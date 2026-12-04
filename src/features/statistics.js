@@ -56,6 +56,23 @@ export class StatisticsCalculator extends BaseCalculator {
         
         if (!this.isInitialized) {
             this.markInitialized();
+            if (typeof ResizeObserver === 'function' && this.canvas?.parentElement) {
+                this._resizeObserver = new ResizeObserver(() => {
+                    if (state.currentMode === 'statistics' && this.lastData) {
+                        this.renderChart(
+                            this.lastData.nums,
+                            this.lastData.mean,
+                            this.lastData.median,
+                            this.lastData.q1,
+                            this.lastData.q3,
+                            this.lastData.min,
+                            this.lastData.max,
+                            this.lastData.iqr
+                        );
+                    }
+                });
+                this._resizeObserver.observe(this.canvas.parentElement);
+            }
             // Re-render chart on window resize
             window.addEventListener('resize', () => {
                 if (state.currentMode === 'statistics' && this.lastData) {

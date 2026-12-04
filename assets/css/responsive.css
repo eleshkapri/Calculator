@@ -183,7 +183,7 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
-        align-items: center;
+        align-items: stretch;
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
@@ -195,11 +195,11 @@
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
-        margin: 0 auto;
+        margin: 0;
     }
 
     .programmer-card, .financial-card, .converter-card,
-    .health-card, .date-card, .time-card, .stats-card, .equations-card {
+    .health-card, .date-card, .time-card, .stats-card, .equation-card, .discount-card {
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
@@ -378,30 +378,35 @@
         box-shadow: 0 4px 14px rgba(34, 197, 94, 0.4);
     }
 
-    /* Dedicated Time Calculator Rules: Top subtabs bar 100% visible below header, zero clipping */
+    /* Full-Screen Native Mobile Experience for Time Calculator */
     #view-time.calculator-view.active {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         justify-content: flex-start;
         height: 100%;
         max-height: 100%;
         width: 100%;
-        max-width: 440px;
+        max-width: 100%;
         box-sizing: border-box;
-        margin: 0 auto;
-        padding: 6px 10px 20px 10px;
+        margin: 0;
+        padding: 8px 14px 12px 14px;
         overflow-y: auto;
+        scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+    }
+
+    #view-time::-webkit-scrollbar {
+        display: none;
     }
 
     #view-time .sub-tabs {
         width: 100%;
-        max-width: 100%;
+        max-width: 440px;
         box-sizing: border-box;
-        margin: 0 0 8px 0;
+        margin: 0 auto 8px auto;
         padding: 4px;
-        gap: 6px;
+        gap: 4px;
         flex-shrink: 0;
         position: sticky;
         top: 0;
@@ -412,111 +417,302 @@
         overflow-x: visible;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        border-radius: 14px;
     }
 
     #view-time .sub-tab {
-        padding: 6px 12px;
-        font-size: 0.8rem;
-        flex-shrink: 0;
+        padding: 6px 10px;
+        font-size: 0.76rem;
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    #view-time .subtab-view.active {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+
+    #view-time #subtab-time-keypad.subtab-view.active {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
     }
 
     #view-time .time-keypad-card {
-        padding: 8px 10px;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0;
         width: 100%;
         max-width: 440px;
+        margin: 0 auto;
         box-sizing: border-box;
-        border-radius: 16px;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
     }
 
     #view-time .time-calc-screen {
-        padding: 8px 12px;
-        min-height: 88px;
-        margin-bottom: 8px;
-        border-radius: 12px;
-        gap: 3px;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 4px 6px 10px 6px;
+        min-height: 92px;
+        margin-bottom: 0;
+        gap: 4px;
+        flex-shrink: 0;
     }
 
     #view-time .time-expression-display {
-        font-size: 0.95rem;
-        min-height: 20px;
+        font-size: 1rem;
+        min-height: 22px;
     }
 
     #view-time .time-result-val {
-        font-size: 1.4rem;
+        font-size: 1.65rem;
     }
 
     #view-time .time-unit-breakdown {
-        font-size: 0.7rem;
-        padding-top: 3px;
+        font-size: 0.72rem;
+        padding-top: 4px;
     }
 
     #view-time .time-unit-keypad {
+        flex: 1 1 auto;
+        min-height: 260px;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(6, minmax(38px, 1fr));
+        gap: 7px;
+        width: 100%;
+    }
+
+    #view-time .time-unit-keypad .btn {
+        height: 100%;
+        min-height: 38px;
+        max-height: 58px;
+        font-size: 0.94rem;
+        border-radius: 14px;
+    }
+
+    /* Full-Screen Native Mobile Experience for Scientific & Programmer Keypads */
+    #view-scientific.calculator-view.active,
+    #view-programmer.calculator-view.active {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        height: 100%;
+        max-height: 100%;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: clamp(8px, 1.8vh, 14px) 14px clamp(12px, 2.2vh, 18px) 14px;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    #view-scientific .scientific-card,
+    #view-programmer .programmer-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100%;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    #view-scientific .display-container {
+        flex: 0 0 auto;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 4px 6px 8px 6px;
+        margin-bottom: 0;
+        min-height: clamp(82px, 12vh, 114px);
+    }
+
+    #view-scientific .result-display {
+        font-size: clamp(2.15rem, 8.5vw, 3rem);
+        font-weight: 500;
+        letter-spacing: -1px;
+    }
+
+    #view-scientific .expression-line {
+        font-size: clamp(0.88rem, 3.2vw, 1.05rem);
+    }
+
+    #view-scientific .memory-bar {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+    }
+
+    #view-scientific .mem-btn {
+        padding: 6px 4px;
+        min-height: 30px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+    }
+
+    #view-scientific .scientific-keypad {
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(7, minmax(36px, 1fr));
+        gap: 7px;
+        padding-top: 2px;
+    }
+
+    #view-scientific .scientific-keypad .btn {
+        height: 100%;
+        min-height: 36px;
+        max-height: 60px;
+        border-radius: 14px;
+        font-size: clamp(0.76rem, 2.5vw, 0.92rem);
+        padding: 2px;
+    }
+
+    #view-programmer .radix-board {
+        padding: 8px 10px;
+        gap: 3px;
+        border-radius: 16px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    #view-programmer .radix-row {
+        padding: 5px 8px;
+    }
+
+    #view-programmer .radix-val {
+        font-size: 0.92rem;
+    }
+
+    #view-programmer .bit-word-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    #view-programmer .bar-title {
+        font-size: 0.72rem;
+    }
+
+    #view-programmer .word-sizes {
+        display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 5px;
         width: 100%;
     }
 
-    #view-time .time-unit-keypad .btn {
-        height: 38px;
-        font-size: 0.86rem;
-        border-radius: 8px;
+    #view-programmer .word-btn {
+        width: 100%;
+        text-align: center;
+        padding: 6px 2px;
+        font-size: 0.65rem;
     }
 
-    /* Scrollable form view for non-standard calculators on mobile */
-    .calculator-view:not(#view-standard):not(#view-time) {
+    #view-programmer .programmer-keypad {
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(5, minmax(36px, 1fr)) minmax(40px, 1fr);
+        gap: 6px;
+    }
+
+    #view-programmer .programmer-keypad .btn {
         height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 8px 12px 24px 12px;
+        min-height: 36px;
+        max-height: 54px;
+        border-radius: 12px;
+        font-size: clamp(0.78rem, 2.6vw, 0.92rem);
+        padding: 2px;
     }
 
-    .calculator-view:not(#view-standard):not(#view-time).active {
+    #view-programmer .programmer-keypad .prog-equals {
+        height: 100%;
+        min-height: 40px;
+    }
+
+    /* Full-Screen Native Mobile Experience for Tool & Analytics Suites */
+    .calculator-view:not(#view-standard):not(#view-scientific):not(#view-programmer):not(#view-time):not(#view-gate) {
+        height: 100%;
+        width: 100%;
+        max-width: 100%;
+        overflow-y: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 14px 24px 14px;
+    }
+
+    .calculator-view:not(#view-standard):not(#view-scientific):not(#view-programmer):not(#view-time):not(#view-gate)::-webkit-scrollbar {
+        display: none;
+    }
+
+    .calculator-view:not(#view-standard):not(#view-scientific):not(#view-programmer):not(#view-time):not(#view-gate).active {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         justify-content: flex-start;
         width: 100%;
-        max-width: 440px;
+        max-width: 100%;
         box-sizing: border-box;
+        margin: 0;
+    }
+
+    .financial-card, .converter-card, .health-card, .date-card,
+    .time-card, .discount-card, .equation-card, .stats-card {
+        padding: 4px 0 12px 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        width: 100%;
+        max-width: 520px;
         margin: 0 auto;
-    }
-
-    .calculator-view:not(#view-standard):not(#view-time) .calc-card,
-    .calculator-view:not(#view-standard):not(#view-time) .scientific-card,
-    .programmer-card, .financial-card, .converter-card,
-    .health-card, .date-card, .time-card {
-        padding: 14px 12px;
-        border-radius: 18px;
-        width: 100%;
-        max-width: 440px;
         box-sizing: border-box;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     }
 
-    .calculator-view:not(#view-standard):not(#view-time) .display-container {
-        padding: 12px 14px;
-        min-height: 96px;
-        margin-bottom: 12px;
+    .input-card input[type="number"],
+    .input-card input[type="date"],
+    .input-card input[type="datetime-local"],
+    .input-card input[type="time"],
+    .input-card select,
+    .converter-grid .convert-box {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
         border-radius: 14px;
-        box-sizing: border-box;
-        width: 100%;
-    }
-    
-    .calculator-view:not(#view-standard):not(#view-time) .result-display {
-        font-size: 2.1rem;
-        word-break: break-all;
     }
 
-    .calculator-view:not(#view-standard):not(#view-time) .expression-line {
-        font-size: 0.9rem;
-        min-height: 20px;
-        word-break: break-all;
+    .quick-chip-row {
+        grid-template-columns: repeat(3, 1fr);
     }
 
     /* Sleek, compact mobile footer */
     .app-footer {
-        padding: 8px 12px 10px 12px;
+        padding: 6px 12px 8px 12px;
         flex-shrink: 0;
         border-top: 1px solid var(--border-subtle);
         background-color: var(--bg-surface);
@@ -532,51 +728,7 @@
     }
 
     .footer-links {
-        font-size: 0.72rem;
-    }
-    
-    .scientific-keypad {
-        grid-template-columns: repeat(6, 1fr);
-        gap: 6px;
-    }
-
-    .scientific-keypad .btn {
-        height: 42px;
-        font-size: 0.82rem;
-        border-radius: 8px;
-        padding: 2px 2px;
-    }
-
-    .programmer-keypad {
-        grid-template-columns: repeat(6, 1fr);
-        gap: 6px;
-    }
-
-    .programmer-keypad .btn {
-        height: 40px;
-        font-size: 0.82rem;
-        border-radius: 8px;
-        padding: 2px 2px;
-    }
-
-    .programmer-keypad .prog-equals {
-        height: 42px;
-    }
-
-    .time-unit-keypad {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-    }
-
-    .time-unit-keypad .btn {
-        height: 48px;
-        font-size: 0.95rem;
-        border-radius: 12px;
-    }
-    
-    .btn-tunit {
-        font-size: 0.88rem;
-        padding: 4px;
+        font-size: 0.7rem;
     }
 
     /* Form & Health mobile grid adjustments */
@@ -584,7 +736,7 @@
         display: grid;
         grid-template-columns: 1fr;
         gap: 12px;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
         width: 100%;
         box-sizing: border-box;
     }
@@ -619,6 +771,13 @@
         justify-content: center;
         overflow-x: visible;
         box-sizing: border-box;
+    }
+
+    .financial-toolbar .sub-tab {
+        padding: 7px 6px;
+        font-size: 0.74rem;
+        flex: 1 1 auto;
+        text-align: center;
     }
 
     .bmi-gauge-card {
@@ -670,22 +829,23 @@
         flex-direction: column;
         width: 100%;
         height: auto;
-        gap: 16px;
+        gap: 14px;
+    }
+
+    .canvas-container {
+        order: -1;
+        width: 100%;
+        height: 300px;
+        min-height: 300px;
+        border-radius: 18px;
+        box-shadow: var(--card-shadow);
     }
 
     .graph-controls-panel {
         width: 100%;
-        padding: 16px;
-        border-radius: var(--radius-lg);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    }
-
-    .canvas-container {
-        width: 100%;
-        height: 380px;
-        min-height: 380px;
-        border-radius: var(--radius-lg);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        padding: 14px;
+        border-radius: 18px;
+        box-shadow: var(--shadow-sm);
     }
 
     #graphCanvas {
@@ -695,14 +855,16 @@
     }
     
     .sub-tabs {
-        padding: 5px;
-        gap: 6px;
-        margin-bottom: 16px;
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 12px;
     }
     
     .sub-tab {
-        padding: 8px 14px;
-        font-size: 0.82rem;
+        padding: 7px 10px;
+        font-size: 0.76rem;
+        flex: 1 1 auto;
+        text-align: center;
     }
     
     .converter-grid {
@@ -772,78 +934,177 @@
         font-size: 0.9rem;
     }
 
-    /* GATE Virtual Calculator Mobile Rules */
+    /* GATE Virtual Calculator Full-Screen Mobile Layout (zero bottom clipping) */
     #view-gate.calculator-view.active {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         justify-content: flex-start;
+        height: 100%;
+        max-height: 100%;
         width: 100%;
-        max-width: 480px;
-        padding: 6px 8px 24px 8px;
+        max-width: 100%;
+        padding: 0;
         box-sizing: border-box;
-        overflow-y: auto;
+        overflow: hidden;
     }
 
     .gate-card {
         width: 100%;
-        max-width: 100%;
-        border-radius: 12px;
+        max-width: 480px;
+        height: 100%;
+        margin: 0 auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .gate-window-header {
+        padding: 6px 12px;
+        flex-shrink: 0;
+    }
+
+    .gate-window-title {
+        font-size: 0.88rem;
+    }
+
+    .gate-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 8px 10px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .gate-body::-webkit-scrollbar {
+        display: none;
+    }
+
+    .gate-display-panel {
+        gap: 4px;
+        margin-bottom: 2px;
+        flex-shrink: 0;
+    }
+
+    .gate-expr-box {
+        height: 28px;
+        font-size: 0.88rem;
+        padding: 2px 8px;
+    }
+
+    .gate-result-box {
+        height: 34px;
+        font-size: 1.15rem;
+        padding: 2px 8px;
+    }
+
+    .gate-memory-row {
+        min-height: 14px;
+        margin-bottom: 2px;
+    }
+
+    .gate-toolbar {
+        gap: 4px;
+        margin-bottom: 6px;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .gate-btn-mod,
+    .gate-btn-mem {
+        height: 28px;
+        font-size: 0.74rem;
     }
 
     .gate-mobile-mode-bar {
         display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
     }
 
-    /* Default Mobile Mode: Adaptive Stacked Layout */
-    .gate-keypad-container:not(.gate-exam-view) .gate-keypad {
+    .gate-mode-pill {
+        padding: 5px 8px;
+        font-size: 0.76rem;
+    }
+
+    /* Default Mobile Mode: Full-Viewport Flex Stacked Layout */
+    .gate-keypad-container:not(.gate-exam-view) {
+        flex: 1 1 auto;
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+    }
+
+    .gate-keypad-container:not(.gate-exam-view) .gate-keypad {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
         min-width: 0;
         width: 100%;
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-sci-section {
+        flex: 5 1 0;
+        min-height: 0;
         display: grid;
         grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(5, minmax(28px, 1fr));
         gap: 4px;
         width: 100%;
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-num-section {
+        flex: 5 1 0;
+        min-height: 0;
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 5px;
+        grid-template-rows: repeat(5, minmax(30px, 1fr));
+        gap: 4px;
         width: 100%;
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-btn {
-        height: 38px;
-        font-size: 0.85rem;
+        height: 100%;
+        min-height: 28px;
+        border-radius: 6px;
+        font-size: clamp(0.72rem, 2.4vw, 0.86rem);
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-min {
-        font-size: 0.76rem;
+        font-size: clamp(0.66rem, 2.1vw, 0.76rem);
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-num,
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-op,
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-danger {
-        height: 42px;
-        font-size: 0.95rem;
+        height: 100%;
+        min-height: 30px;
+        font-size: clamp(0.84rem, 2.8vw, 0.98rem);
     }
 
     .gate-keypad-container:not(.gate-exam-view) .gate-btn-equals {
         height: 100%;
-        min-height: 89px;
+        min-height: 0;
     }
 
     /* 11-Col Exam View Mode on Mobile: Horizontal touch scrollable replica */
     .gate-keypad-container.gate-exam-view {
+        flex: 1 1 auto;
+        min-height: 0;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 8px;
+        padding-bottom: 6px;
     }
 
     .gate-keypad-container.gate-exam-view .gate-keypad {
@@ -851,6 +1112,7 @@
         flex-direction: row;
         gap: 4px;
         min-width: 580px;
+        height: 100%;
     }
 
     .gate-keypad-container.gate-exam-view .gate-sci-section {
@@ -922,112 +1184,53 @@
         font-size: 1.3rem;
     }
 
-    /* Time Calculator Compact Screen Rules */
-    #view-time.calculator-view.active {
-        padding: 4px 6px 16px 6px;
+    #view-time.calculator-view.active,
+    #view-scientific.calculator-view.active,
+    #view-programmer.calculator-view.active {
+        padding: 6px 10px 10px 10px;
     }
 
     #view-time .sub-tabs {
-        margin: 0 0 6px 0;
+        margin: 0 auto 6px auto;
         padding: 3px;
         gap: 4px;
     }
 
     #view-time .sub-tab {
-        padding: 5px 9px;
-        font-size: 0.74rem;
+        padding: 5px 8px;
+        font-size: 0.72rem;
     }
 
     #view-time .time-calc-screen {
-        padding: 6px 10px;
+        padding: 4px 4px 6px 4px;
         min-height: 78px;
-        margin-bottom: 6px;
     }
 
     #view-time .time-result-val {
-        font-size: 1.3rem;
+        font-size: 1.35rem;
     }
 
+    #view-scientific .scientific-keypad,
+    #view-programmer .programmer-keypad,
     #view-time .time-unit-keypad {
-        gap: 4px;
-    }
-
-    #view-time .time-unit-keypad .btn {
-        height: 35px;
-        font-size: 0.8rem;
-    }
-
-    .calculator-view:not(#view-standard):not(#view-time) .calc-card,
-    .calculator-view:not(#view-standard):not(#view-time) .scientific-card,
-    .programmer-card, .financial-card, .converter-card,
-    .health-card, .date-card, .time-card {
-        padding: 10px 8px;
-        border-radius: 14px;
-    }
-
-    .scientific-keypad {
         gap: 5px;
     }
 
-    .scientific-keypad .btn {
-        height: 38px;
-        font-size: 0.78rem;
-        border-radius: 7px;
-        padding: 1px 2px;
-    }
-
-    .programmer-keypad {
+    #view-scientific .memory-bar {
         gap: 4px;
+        padding-bottom: 6px;
     }
 
-    .programmer-keypad .btn {
-        height: 36px;
-        font-size: 0.74rem;
-        border-radius: 6px;
-        padding: 1px;
-    }
-
-    .time-unit-keypad {
-        gap: 6px;
-    }
-
-    .time-unit-keypad .btn {
-        height: 42px;
-        font-size: 0.88rem;
-        border-radius: 8px;
-    }
-
-    .memory-bar {
-        gap: 4px;
-        margin-bottom: 8px;
-    }
-
-    .mem-btn {
-        padding: 4px 1px;
+    #view-scientific .mem-btn {
+        padding: 4px 2px;
         font-size: 0.68rem;
+        min-height: 26px;
     }
 
     .split-inputs {
         gap: 6px;
     }
 
-    /* GATE Virtual Calculator Compact Mobile Tuning (<=380px) */
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn {
-        height: 35px;
-        font-size: 0.78rem;
-    }
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn-min {
-        font-size: 0.7rem;
-    }
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn-num,
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn-op,
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn-danger {
-        height: 39px;
-        font-size: 0.88rem;
-    }
-    .gate-keypad-container:not(.gate-exam-view) .gate-btn-equals {
-        min-height: 83px;
-    }
     .gate-keypad-container.gate-exam-view .gate-keypad {
         min-width: 530px;
     }

@@ -19,8 +19,8 @@
 }
 
 .quick-chip-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
     gap: 6px;
     margin-top: 8px;
 }
@@ -29,10 +29,11 @@
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    padding: 4px 10px;
+    padding: 5px 4px;
     border-radius: var(--radius-sm);
     font-size: 0.78rem;
     font-weight: 600;
+    text-align: center;
     cursor: pointer;
     transition: var(--transition);
 }
@@ -214,4 +215,11 @@ body.dark-theme .copy-pill-btn {
 .copy-pill-btn:hover {
     background: #2563eb;
     color: white;
+}
+
+@media (max-width: 520px) {
+    .receipt-breakdown-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
 }

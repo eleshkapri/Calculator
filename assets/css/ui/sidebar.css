@@ -16,7 +16,7 @@
     flex-direction: column;
     height: 100vh;
     height: 100dvh;
-    padding: 24px 16px;
+    padding: 18px 14px;
     flex-shrink: 0;
     z-index: 120;
     overflow: hidden; /* Whole sidebar does not scroll */
@@ -27,10 +27,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 0 8px 20px 8px;
+    gap: 10px;
+    padding: 0 6px 14px 6px;
     border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 .brand-main {
@@ -110,7 +110,7 @@
 .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     flex: 1 1 auto;
     min-height: 0; /* Ensures flex child respects container bounds and scrolls */
     overflow-y: auto;
@@ -139,15 +139,15 @@
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 11px 14px;
+    gap: 11px;
+    padding: 8px 12px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-secondary);
     font-family: var(--font-ui);
-    font-size: 0.92rem;
+    font-size: 0.87rem;
     font-weight: 500;
-    border-radius: var(--radius-md);
+    border-radius: 11px;
     cursor: pointer;
     text-align: left;
     transition: var(--transition);
@@ -190,9 +190,9 @@ body.dark-theme .nav-item.active {
 .sidebar-widget {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 14px;
-    padding-top: 14px;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -200,7 +200,7 @@ body.dark-theme .nav-item.active {
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: 10px 12px;
+    padding: 8px 10px;
     text-align: center;
 }
 
@@ -282,24 +282,30 @@ body.dark-theme .chip-sym {
 
 .sidebar-footer {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 14px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    margin-top: 8px;
     border-top: 1px solid var(--border-subtle);
 }
 
 .utility-btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 8px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-surface-elevated);
     color: var(--text-secondary);
     font-family: var(--font-ui);
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-size: 0.77rem;
+    font-weight: 600;
     border-radius: var(--radius-sm);
+    white-space: nowrap;
     cursor: pointer;
     transition: var(--transition);
 }

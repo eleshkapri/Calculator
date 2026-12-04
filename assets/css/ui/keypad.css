@@ -97,8 +97,9 @@
 }
 
 .standard-keypad .btn {
-    height: 52px;
-    font-size: 1.15rem;
+    height: 54px;
+    font-size: 1.18rem;
+    border-radius: 12px;
 }
 
 .scientific-keypad {
@@ -107,9 +108,10 @@
 }
 
 .scientific-keypad .btn {
-    height: 44px;
+    height: 45px;
     font-size: 0.88rem;
     padding: 2px 2px;
+    border-radius: 10px;
 }
 
 .btn-2nd.active {

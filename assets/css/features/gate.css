@@ -24,8 +24,8 @@
     max-width: 740px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
     overflow: hidden;
     box-sizing: border-box;
     margin: 0 auto;
@@ -33,9 +33,9 @@
 
 /* Official Blue Window Header */
 .gate-window-header {
-    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    background: linear-gradient(135deg, #1e40af, #2563eb);
     color: #ffffff;
-    padding: 8px 14px;
+    padding: 9px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;

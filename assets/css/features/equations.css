@@ -72,8 +72,8 @@ body.dark-theme .eq-coeff {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    flex: 1;
-    min-width: 80px;
+    flex: 1 1 0;
+    min-width: 52px;
 }
 
 .coeff-item label {
