@@ -226,6 +226,7 @@ body.dark-theme .pair-rate {
 }
 
 .subtab-view { display: none; }
+.subtab-view:not(.active) { display: none !important; }
 .subtab-view.active { display: block; }
 
 .form-grid {
