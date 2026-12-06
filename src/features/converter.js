@@ -98,19 +98,30 @@ export class UnitConverter extends BaseCalculator {
 
         const fromUnit = fromSelect.value;
         const toUnit = toSelect.value;
+        const fromInput = document.getElementById('convertValFrom');
+        const toInput = document.getElementById('convertValTo');
+        const formEl = document.getElementById('conversionFormula');
+
+        const activeInput = source === 'from' ? fromInput : toInput;
+        const rawVal = activeInput?.value?.trim() || '';
+        if (rawVal === '') {
+            if (source === 'from' && toInput) toInput.value = '';
+            if (source === 'to' && fromInput) fromInput.value = '';
+            if (formEl) formEl.textContent = 'Enter a value above to convert';
+            return;
+        }
+
+        const val = parseFloat(rawVal);
+        if (isNaN(val)) return;
 
         // Temperature uses affine shift/scale formulas
         if (cat === 'temperature') {
             if (source === 'from') {
-                const val = getFloatVal('convertValFrom');
                 const res = this.convertTemp(val, fromUnit, toUnit);
-                const toInput = document.getElementById('convertValTo');
-                if (toInput) toInput.value = res.toFixed(3);
+                if (toInput) toInput.value = parseFloat(res.toFixed(3));
             } else {
-                const val = getFloatVal('convertValTo');
                 const res = this.convertTemp(val, toUnit, fromUnit);
-                const fromInput = document.getElementById('convertValFrom');
-                if (fromInput) fromInput.value = res.toFixed(3);
+                if (fromInput) fromInput.value = parseFloat(res.toFixed(3));
             }
         } else {
             // Standard SI linear multiplier conversion
@@ -119,24 +130,19 @@ export class UnitConverter extends BaseCalculator {
             const toFactor = uMap[toUnit] || 1;
 
             if (source === 'from') {
-                const val = parseFloat(document.getElementById('convertValFrom')?.value) || 0;
                 const baseVal = val * fromFactor;
                 const res = baseVal / toFactor;
-                const toInput = document.getElementById('convertValTo');
                 if (toInput) toInput.value = parseFloat(res.toFixed(6));
             } else {
-                const val = parseFloat(document.getElementById('convertValTo')?.value) || 0;
                 const baseVal = val * toFactor;
                 const res = baseVal / fromFactor;
-                const fromInput = document.getElementById('convertValFrom');
                 if (fromInput) fromInput.value = parseFloat(res.toFixed(6));
             }
         }
 
         // Update formula summary label
-        const fromVal = document.getElementById('convertValFrom')?.value || '0';
-        const toVal = document.getElementById('convertValTo')?.value || '0';
-        const formEl = document.getElementById('conversionFormula');
+        const fromVal = fromInput?.value || '0';
+        const toVal = toInput?.value || '0';
         if (formEl) formEl.textContent = `${fromVal} ${fromUnit} = ${toVal} ${toUnit}`;
     }
 

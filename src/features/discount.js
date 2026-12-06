@@ -82,19 +82,13 @@ export class DiscountCalculator extends BaseCalculator {
      * Calculates compounded discount, coupon reductions, and tax additions.
      */
     calculateDiscount() {
-        const orig = parseFloat(document.getElementById('discOriginalPrice')?.value) || 0;
-        const pct = parseFloat(document.getElementById('discPercent')?.value) || 0;
-        const coup = parseFloat(document.getElementById('discCoupon')?.value) || 0;
-        const tax = parseFloat(document.getElementById('discTax')?.value) || 0;
+        const origRaw = document.getElementById('discOriginalPrice')?.value?.trim() || '';
+        const pctRaw = document.getElementById('discPercent')?.value?.trim() || '';
+        const coupRaw = document.getElementById('discCoupon')?.value?.trim() || '';
+        const taxRaw = document.getElementById('discTax')?.value?.trim() || '';
 
-        const discAmt = orig * (pct / 100);
-        const afterDisc = orig - discAmt;
-        const coupAmt = afterDisc * (coup / 100);
-        const afterCoup = afterDisc - coupAmt;
-        const taxAmt = afterCoup * (tax / 100);
-        const finalPrice = afterCoup + taxAmt;
-        const totalSaved = (orig - afterCoup);
-        const savedPct = orig > 0 ? ((totalSaved / orig) * 100).toFixed(1) : '0';
+        const chips = document.querySelectorAll('#subtab-discount-calc .quick-pct-chip');
+        chips.forEach(c => c.classList.toggle('active', pctRaw !== '' && c.textContent.trim() === `${parseFloat(pctRaw)}%`));
 
         const finalEl = document.getElementById('discFinalPrice');
         const savingsEl = document.getElementById('discSavingsTag');
@@ -104,6 +98,30 @@ export class DiscountCalculator extends BaseCalculator {
         const coupEl = document.getElementById('discCouponShow');
         const taxRow = document.getElementById('discTaxRow');
         const taxEl = document.getElementById('discTaxShow');
+
+        const orig = parseFloat(origRaw);
+        if (!origRaw || !Number.isFinite(orig) || orig < 0) {
+            if (finalEl) finalEl.textContent = '--';
+            if (savingsEl) savingsEl.textContent = 'Enter price above';
+            if (origEl) origEl.textContent = '--';
+            if (amtEl) amtEl.textContent = '--';
+            if (coupRow) coupRow.style.display = 'none';
+            if (taxRow) taxRow.style.display = 'none';
+            return;
+        }
+
+        const pct = Math.max(0, parseFloat(pctRaw) || 0);
+        const coup = Math.max(0, parseFloat(coupRaw) || 0);
+        const tax = Math.max(0, parseFloat(taxRaw) || 0);
+
+        const discAmt = orig * (pct / 100);
+        const afterDisc = orig - discAmt;
+        const coupAmt = afterDisc * (coup / 100);
+        const afterCoup = afterDisc - coupAmt;
+        const taxAmt = afterCoup * (tax / 100);
+        const finalPrice = afterCoup + taxAmt;
+        const totalSaved = (orig - afterCoup);
+        const savedPct = orig > 0 ? ((totalSaved / orig) * 100).toFixed(1) : '0';
 
         const formattedFinal = this.formatMoney(finalPrice);
         const formattedSaved = this.formatMoney(totalSaved);
@@ -131,8 +149,6 @@ export class DiscountCalculator extends BaseCalculator {
         SoundFx.playClick(600);
         const el = document.getElementById('discPercent');
         if (el) el.value = val;
-        const chips = document.querySelectorAll('#subtab-discount-calc .quick-pct-chip');
-        chips.forEach(c => c.classList.toggle('active', c.textContent.trim() === `${val}%`));
         this.calculateDiscount();
     }
 
@@ -140,14 +156,12 @@ export class DiscountCalculator extends BaseCalculator {
      * Calculates bill tip, grand total, and per-person split amounts.
      */
     calculateTip() {
-        const bill = parseFloat(document.getElementById('tipBillAmount')?.value) || 0;
-        const tipPct = parseFloat(document.getElementById('tipPercent')?.value) || 0;
-        const people = parseInt(document.getElementById('tipPeopleCount')?.value, 10) || 1;
+        const billRaw = document.getElementById('tipBillAmount')?.value?.trim() || '';
+        const tipRaw = document.getElementById('tipPercent')?.value?.trim() || '';
+        const peopleRaw = document.getElementById('tipPeopleCount')?.value?.trim() || '';
 
-        const tipAmt = bill * (tipPct / 100);
-        const total = bill + tipAmt;
-        const perPersonTotal = people > 0 ? total / people : total;
-        const perPersonTip = people > 0 ? tipAmt / people : tipAmt;
+        const chips = document.querySelectorAll('#subtab-tip-calc .quick-pct-chip');
+        chips.forEach(c => c.classList.toggle('active', tipRaw !== '' && c.textContent.trim() === `${parseFloat(tipRaw)}%`));
 
         const perPersonEl = document.getElementById('tipPerPersonVal');
         const perPersonTipEl = document.getElementById('tipPerPersonTipVal');
@@ -155,6 +169,25 @@ export class DiscountCalculator extends BaseCalculator {
         const totalTipEl = document.getElementById('tipTotalTipShow');
         const grandTotalEl = document.getElementById('tipGrandTotalShow');
         const peopleEl = document.getElementById('tipPeopleCountShow');
+
+        const bill = parseFloat(billRaw);
+        if (!billRaw || !Number.isFinite(bill) || bill < 0) {
+            if (perPersonEl) perPersonEl.textContent = '--';
+            if (perPersonTipEl) perPersonTipEl.textContent = '--';
+            if (totalBillEl) totalBillEl.textContent = '--';
+            if (totalTipEl) totalTipEl.textContent = '--';
+            if (grandTotalEl) grandTotalEl.textContent = '--';
+            if (peopleEl) peopleEl.textContent = peopleRaw || '--';
+            return;
+        }
+
+        const tipPct = Math.max(0, parseFloat(tipRaw) || 0);
+        const people = Math.max(1, parseInt(peopleRaw, 10) || 1);
+
+        const tipAmt = bill * (tipPct / 100);
+        const total = bill + tipAmt;
+        const perPersonTotal = people > 0 ? total / people : total;
+        const perPersonTip = people > 0 ? tipAmt / people : tipAmt;
 
         const formattedPerPerson = this.formatMoney(perPersonTotal);
         const formattedPerPersonTip = this.formatMoney(perPersonTip);
@@ -178,8 +211,6 @@ export class DiscountCalculator extends BaseCalculator {
         SoundFx.playClick(600);
         const el = document.getElementById('tipPercent');
         if (el) el.value = val;
-        const chips = document.querySelectorAll('#subtab-tip-calc .quick-pct-chip');
-        chips.forEach(c => c.classList.toggle('active', c.textContent.trim() === `${val}%`));
         this.calculateTip();
     }
 

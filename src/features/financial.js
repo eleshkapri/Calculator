@@ -76,7 +76,10 @@ export class FinancialCalculator extends BaseCalculator {
             const num = document.getElementById(numId);
             const range = document.getElementById(rangeId);
             if (num && range) {
-                num.addEventListener('input', () => { range.value = num.value; this.calculateEMI(); });
+                num.addEventListener('input', () => {
+                    if (num.value.trim() !== '') range.value = num.value;
+                    this.calculateEMI();
+                });
                 range.addEventListener('input', () => { num.value = range.value; this.calculateEMI(); });
             }
         });
@@ -84,7 +87,10 @@ export class FinancialCalculator extends BaseCalculator {
         // Compound interest input listeners
         ['ciPrincipal', 'ciMonthly', 'ciRate', 'ciYears', 'ciCompoundFreq'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.addEventListener('input', () => this.calculateCompound());
+            if (el) {
+                el.addEventListener('input', () => this.calculateCompound());
+                el.addEventListener('change', () => this.calculateCompound());
+            }
         });
 
         this.calculateEMI();
@@ -136,11 +142,34 @@ export class FinancialCalculator extends BaseCalculator {
      * Computes loan EMI and updates breakdown charts.
      */
     calculateEMI() {
-        const P = getFloatVal('loanAmount');
-        const annualRate = getFloatVal('interestRate');
-        const tenureYears = getFloatVal('loanTenure');
+        const rawP = document.getElementById('loanAmount')?.value?.trim() || '';
+        const rawR = document.getElementById('interestRate')?.value?.trim() || '';
+        const rawT = document.getElementById('loanTenure')?.value?.trim() || '';
 
-        if (P <= 0 || annualRate < 0 || tenureYears <= 0) return;
+        const P = parseFloat(rawP);
+        const annualRate = parseFloat(rawR);
+        const tenureYears = parseFloat(rawT);
+
+        const emiEl = document.getElementById('emiMonthly');
+        const prinEl = document.getElementById('emiPrincipal');
+        const intEl = document.getElementById('emiTotalInterest');
+        const totEl = document.getElementById('emiTotalPayable');
+        const ratioPrinEl = document.getElementById('ratioPrincipal');
+        const ratioIntEl = document.getElementById('ratioInterest');
+        const barPrin = document.getElementById('barPrincipal');
+        const barInt = document.getElementById('barInterest');
+
+        if (!rawP || !rawR || !rawT || !Number.isFinite(P) || !Number.isFinite(annualRate) || !Number.isFinite(tenureYears) || P <= 0 || annualRate < 0 || tenureYears <= 0) {
+            if (emiEl) emiEl.textContent = '--';
+            if (prinEl) prinEl.textContent = '--';
+            if (intEl) intEl.textContent = '--';
+            if (totEl) totEl.textContent = '--';
+            if (ratioPrinEl) ratioPrinEl.textContent = '--';
+            if (ratioIntEl) ratioIntEl.textContent = '--';
+            if (barPrin) barPrin.style.width = '0%';
+            if (barInt) barInt.style.width = '0%';
+            return;
+        }
 
         const N = tenureYears * 12; // Total months
         const r = (annualRate / 12) / 100; // Monthly fractional interest
@@ -159,15 +188,6 @@ export class FinancialCalculator extends BaseCalculator {
             totalPayment = emi * N;
             totalInterest = totalPayment - P;
         }
-
-        const emiEl = document.getElementById('emiMonthly');
-        const prinEl = document.getElementById('emiPrincipal');
-        const intEl = document.getElementById('emiTotalInterest');
-        const totEl = document.getElementById('emiTotalPayable');
-        const ratioPrinEl = document.getElementById('ratioPrincipal');
-        const ratioIntEl = document.getElementById('ratioInterest');
-        const barPrin = document.getElementById('barPrincipal');
-        const barInt = document.getElementById('barInterest');
 
         if (emiEl) emiEl.textContent = this.formatMoney(emi);
         if (prinEl) prinEl.textContent = this.formatMoney(P);
@@ -194,14 +214,32 @@ export class FinancialCalculator extends BaseCalculator {
      * Computes future value of compound lump sum plus recurring monthly contributions.
      */
     calculateCompound() {
-        const P = getFloatVal('ciPrincipal');
-        const PMT = getFloatVal('ciMonthly');
-        const annualRate = getFloatVal('ciRate');
-        const years = getFloatVal('ciYears');
+        const rawP = document.getElementById('ciPrincipal')?.value?.trim() || '';
+        const rawPMT = document.getElementById('ciMonthly')?.value?.trim() || '';
+        const rawRate = document.getElementById('ciRate')?.value?.trim() || '';
+        const rawYears = document.getElementById('ciYears')?.value?.trim() || '';
+
+        const P = rawP ? parseFloat(rawP) : 0;
+        const PMT = rawPMT ? parseFloat(rawPMT) : 0;
+        const annualRate = parseFloat(rawRate);
+        const years = parseFloat(rawYears);
         const freqSelect = document.getElementById('ciCompoundFreq');
         const n = parseInt(freqSelect?.value || '12', 10);
 
-        if (years <= 0) return;
+        const fvEl = document.getElementById('ciFutureValue');
+        const invEl = document.getElementById('ciTotalInvested');
+        const intEl = document.getElementById('ciTotalInterest');
+        const barInv = document.getElementById('ciBarInvested');
+        const barInt = document.getElementById('ciBarInterest');
+
+        if ((!rawP && !rawPMT) || !rawRate || !rawYears || !Number.isFinite(P) || !Number.isFinite(PMT) || !Number.isFinite(annualRate) || !Number.isFinite(years) || years <= 0 || annualRate < 0) {
+            if (fvEl) fvEl.textContent = '--';
+            if (invEl) invEl.textContent = '--';
+            if (intEl) intEl.textContent = '--';
+            if (barInv) barInv.style.width = '0%';
+            if (barInt) barInt.style.width = '0%';
+            return;
+        }
 
         const r = annualRate / 100;
         const totalInvested = P + (PMT * 12 * years);
@@ -223,12 +261,6 @@ export class FinancialCalculator extends BaseCalculator {
 
         const totalFutureValue = fvPrincipal + fvContributions;
         const totalInterest = Math.max(0, totalFutureValue - totalInvested);
-
-        const fvEl = document.getElementById('ciFutureValue');
-        const invEl = document.getElementById('ciTotalInvested');
-        const intEl = document.getElementById('ciTotalInterest');
-        const barInv = document.getElementById('ciBarInvested');
-        const barInt = document.getElementById('ciBarInterest');
 
         if (fvEl) fvEl.textContent = this.formatMoney(totalFutureValue);
         if (invEl) invEl.textContent = this.formatMoney(totalInvested);
@@ -315,11 +347,23 @@ export class FinancialCalculator extends BaseCalculator {
         }
 
         if (source === 'from' && fromInput && toInput) {
-            const val = parseFloat(fromInput.value) || 0;
+            const raw = fromInput.value.trim();
+            if (raw === '') {
+                toInput.value = '';
+                return;
+            }
+            const val = parseFloat(raw);
+            if (isNaN(val)) return;
             const converted = (val / fromRate) * toRate;
             toInput.value = parseFloat(converted.toFixed(4));
         } else if (source === 'to' && fromInput && toInput) {
-            const val = parseFloat(toInput.value) || 0;
+            const raw = toInput.value.trim();
+            if (raw === '') {
+                fromInput.value = '';
+                return;
+            }
+            const val = parseFloat(raw);
+            if (isNaN(val)) return;
             const converted = (val / toRate) * fromRate;
             fromInput.value = parseFloat(converted.toFixed(4));
         }

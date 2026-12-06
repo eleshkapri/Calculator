@@ -126,6 +126,11 @@ export class GraphingCalculator extends BaseCalculator {
             this.zoom(zoomFactor);
         }, { passive: false });
 
+        // Live plot as equations are typed
+        ['graphFuncInput1', 'graphFuncInput2'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => this.render());
+        });
+
         this.render();
     }
 

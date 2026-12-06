@@ -251,8 +251,8 @@ export function initNavigation() {
     // Quick Copy Display Buttons
     const stdCopy = document.getElementById('stdCopyBtn');
     const sciCopy = document.getElementById('sciCopyBtn');
-    if (stdCopy) stdCopy.addEventListener('click', () => copyToClipboard(document.getElementById('stdDisplay')?.value));
-    if (sciCopy) sciCopy.addEventListener('click', () => copyToClipboard(document.getElementById('sciDisplay')?.value));
+    if (stdCopy) stdCopy.addEventListener('click', () => copyToClipboard(document.getElementById('stdDisplay')?.value || '0'));
+    if (sciCopy) sciCopy.addEventListener('click', () => copyToClipboard(document.getElementById('sciDisplay')?.value || '0'));
 }
 
 /**
@@ -301,7 +301,7 @@ export function switchMode(mode) {
     } else if (mode === 'programmer') {
         ProgrammerEngine.updateDisplay();
     } else if (mode === 'health') {
-        HealthEngine.calculate();
+        HealthEngine.calculate(false);
     } else if (mode === 'date') {
         DateEngine.init();
     } else if (mode === 'time') {

@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7.0.8">
+    <link rel="stylesheet" href="assets/css/style.css?v=7.0.9">
     <script>
         // Capture PWA install prompt early before module scripts finish loading
         window._deferredInstallPrompt = null;
@@ -248,7 +248,7 @@
                             <div class="memory-indicator" id="stdMemoryIndicator"></div>
                             <div class="expression-line" id="stdExpression"></div>
                             <div class="result-line-wrapper">
-                                <input type="text" class="result-display" id="stdDisplay" value="0" readonly>
+                                <input type="text" class="result-display" id="stdDisplay" value="" placeholder="0" readonly>
                                 <span class="blinking-cursor" id="stdCursor">|</span>
                                 <button class="copy-btn" id="stdCopyBtn" title="Copy result" aria-label="Copy result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -257,6 +257,7 @@
                                     </svg>
                                 </button>
                             </div>
+                            <div class="live-preview-line" id="stdLivePreview" aria-live="polite"></div>
                         </div>
 
                         <!-- Utility Quick Bar (History, Unit Converter, Scientific, Backspace) -->
@@ -334,7 +335,7 @@
                             </div>
                             <div class="expression-line" id="sciExpression"></div>
                             <div class="result-line-wrapper">
-                                <input type="text" class="result-display" id="sciDisplay" value="0" readonly>
+                                <input type="text" class="result-display" id="sciDisplay" value="" placeholder="0" readonly>
                                 <button class="copy-btn" id="sciCopyBtn" title="Copy result" aria-label="Copy result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -342,6 +343,7 @@
                                     </svg>
                                 </button>
                             </div>
+                            <div class="live-preview-line" id="sciLivePreview" aria-live="polite"></div>
                         </div>
 
                         <!-- Scientific Memory Bar -->
@@ -422,12 +424,12 @@
                                 <h3>Function f(x)</h3>
                                 <div class="function-input-group">
                                     <span class="func-prefix">y₁ =</span>
-                                    <input type="text" id="graphFuncInput1" class="func-input" value="sin(x)" placeholder="e.g. x^2 - 4, sin(x), 2*x + 1">
+                                    <input type="text" id="graphFuncInput1" class="func-input" placeholder="e.g. x^2 - 4, sin(x), 2*x + 1">
                                     <span class="color-dot color-1"></span>
                                 </div>
                                 <div class="function-input-group">
                                     <span class="func-prefix">y₂ =</span>
-                                    <input type="text" id="graphFuncInput2" class="func-input" value="cos(x)" placeholder="Optional 2nd function">
+                                    <input type="text" id="graphFuncInput2" class="func-input" placeholder="Optional: cos(x), 2*x">
                                     <span class="color-dot color-2"></span>
                                 </div>
                                 <button class="btn-primary full-width" onclick="CalVerse.plotGraph()">Plot Functions</button>
@@ -491,48 +493,48 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="loanAmount" id="loanAmountLabel">Loan Amount (₹)</label>
-                                <input type="number" id="loanAmount" value="100000" min="100" step="1000">
-                                <input type="range" id="loanAmountRange" min="1000" max="1000000" step="1000" value="100000">
+                                <input type="number" id="loanAmount" placeholder="e.g. 100000" min="100" step="1000">
+                                <input type="range" id="loanAmountRange" min="1000" max="1000000" step="1000" value="1000">
                             </div>
                             <div class="input-card">
                                 <label for="interestRate">Interest Rate (% per annum)</label>
-                                <input type="number" id="interestRate" value="8.5" min="0.1" max="50" step="0.1">
-                                <input type="range" id="interestRateRange" min="1" max="30" step="0.1" value="8.5">
+                                <input type="number" id="interestRate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+                                <input type="range" id="interestRateRange" min="1" max="30" step="0.1" value="1">
                             </div>
                             <div class="input-card">
                                 <label for="loanTenure">Tenure (Years)</label>
-                                <input type="number" id="loanTenure" value="5" min="1" max="40" step="1">
-                                <input type="range" id="loanTenureRange" min="1" max="30" step="1" value="5">
+                                <input type="number" id="loanTenure" placeholder="e.g. 5" min="1" max="40" step="1">
+                                <input type="range" id="loanTenureRange" min="1" max="30" step="1" value="1">
                             </div>
                         </div>
 
                         <div class="fin-results-grid">
                             <div class="fin-result-box highlight">
                                 <span class="res-title">Monthly EMI</span>
-                                <span class="res-value" id="emiMonthly">$2,051.65</span>
+                                <span class="res-value" id="emiMonthly">--</span>
                             </div>
                             <div class="fin-result-box">
                                 <span class="res-title">Principal Amount</span>
-                                <span class="res-value" id="emiPrincipal">$100,000.00</span>
+                                <span class="res-value" id="emiPrincipal">--</span>
                             </div>
                             <div class="fin-result-box">
                                 <span class="res-title">Total Interest</span>
-                                <span class="res-value" id="emiTotalInterest">$23,099.18</span>
+                                <span class="res-value" id="emiTotalInterest">--</span>
                             </div>
                             <div class="fin-result-box">
                                 <span class="res-title">Total Amount Payable</span>
-                                <span class="res-value" id="emiTotalPayable">$123,099.18</span>
+                                <span class="res-value" id="emiTotalPayable">--</span>
                             </div>
                         </div>
 
                         <div class="amortization-visual">
                             <div class="bar-legend">
-                                <span class="legend-item"><span class="box-dot dot-principal"></span> Principal: <strong id="ratioPrincipal">81.2%</strong></span>
-                                <span class="legend-item"><span class="box-dot dot-interest"></span> Total Interest: <strong id="ratioInterest">18.8%</strong></span>
+                                <span class="legend-item"><span class="box-dot dot-principal"></span> Principal: <strong id="ratioPrincipal">--</strong></span>
+                                <span class="legend-item"><span class="box-dot dot-interest"></span> Total Interest: <strong id="ratioInterest">--</strong></span>
                             </div>
                             <div class="ratio-progress-bar">
-                                <div class="progress-fill-principal" id="barPrincipal" style="width: 81.2%;"></div>
-                                <div class="progress-fill-interest" id="barInterest" style="width: 18.8%;"></div>
+                                <div class="progress-fill-principal" id="barPrincipal" style="width: 0%;"></div>
+                                <div class="progress-fill-interest" id="barInterest" style="width: 0%;"></div>
                             </div>
                         </div>
                     </div>
@@ -542,19 +544,19 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="ciPrincipal" id="ciPrincipalLabel">Initial Principal (₹)</label>
-                                <input type="number" id="ciPrincipal" value="10000" min="0" step="500">
+                                <input type="number" id="ciPrincipal" placeholder="e.g. 10000" min="0" step="500">
                             </div>
                             <div class="input-card">
                                 <label for="ciMonthly" id="ciMonthlyLabel">Monthly Contribution (₹)</label>
-                                <input type="number" id="ciMonthly" value="200" min="0" step="50">
+                                <input type="number" id="ciMonthly" placeholder="e.g. 200" min="0" step="50">
                             </div>
                             <div class="input-card">
                                 <label for="ciRate">Annual Interest Rate (%)</label>
-                                <input type="number" id="ciRate" value="9.0" min="0.1" max="100" step="0.1">
+                                <input type="number" id="ciRate" placeholder="e.g. 9.0" min="0.1" max="100" step="0.1">
                             </div>
                             <div class="input-card">
                                 <label for="ciYears">Investment Period (Years)</label>
-                                <input type="number" id="ciYears" value="10" min="1" max="60" step="1">
+                                <input type="number" id="ciYears" placeholder="e.g. 10" min="1" max="60" step="1">
                             </div>
                             <div class="input-card">
                                 <label for="ciCompoundFreq">Compounding Frequency</label>
@@ -571,15 +573,15 @@
                         <div class="fin-results-grid">
                             <div class="fin-result-box highlight">
                                 <span class="res-title">Future Value</span>
-                                <span class="res-value" id="ciFutureValue">$62,878.29</span>
+                                <span class="res-value" id="ciFutureValue">--</span>
                             </div>
                             <div class="fin-result-box">
                                 <span class="res-title">Total Invested</span>
-                                <span class="res-value" id="ciTotalInvested">$34,000.00</span>
+                                <span class="res-value" id="ciTotalInvested">--</span>
                             </div>
                             <div class="fin-result-box">
                                 <span class="res-title">Wealth Gain / Interest</span>
-                                <span class="res-value" id="ciTotalInterest">$28,878.29</span>
+                                <span class="res-value" id="ciTotalInterest">--</span>
                             </div>
                         </div>
                     </div>
@@ -599,7 +601,7 @@
                         <div class="converter-grid currency-conv-grid">
                             <div class="convert-box">
                                 <label for="currencyValFrom">From Amount</label>
-                                <input type="number" id="currencyValFrom" class="convert-input" value="1" min="0" step="any" oninput="CalVerse.convertCurrency('from')">
+                                <input type="number" id="currencyValFrom" class="convert-input" placeholder="e.g. 1" min="0" step="any" oninput="CalVerse.convertCurrency('from')">
                                 <select id="currencyUnitFrom" class="unit-dropdown" onchange="CalVerse.convertCurrency('from')">
                                     <option value="USD" selected>🇺🇸 USD - US Dollar</option>
                                     <option value="INR">🇮🇳 INR - Indian Rupee</option>
@@ -628,7 +630,7 @@
 
                             <div class="convert-box">
                                 <label for="currencyValTo">Converted Amount</label>
-                                <input type="number" id="currencyValTo" class="convert-input" value="83.5" min="0" step="any" oninput="CalVerse.convertCurrency('to')">
+                                <input type="number" id="currencyValTo" class="convert-input" placeholder="Converted amount" min="0" step="any" oninput="CalVerse.convertCurrency('to')">
                                 <select id="currencyUnitTo" class="unit-dropdown" onchange="CalVerse.convertCurrency('from')">
                                     <option value="USD">🇺🇸 USD - US Dollar</option>
                                     <option value="INR" selected>🇮🇳 INR - Indian Rupee</option>
@@ -683,7 +685,7 @@
                             <!-- Left Box -->
                             <div class="convert-box">
                                 <label for="convertValFrom">From</label>
-                                <input type="number" id="convertValFrom" class="convert-input" value="1">
+                                <input type="number" id="convertValFrom" class="convert-input" placeholder="Enter value">
                                 <select id="convertUnitFrom" class="unit-dropdown"></select>
                             </div>
 
@@ -693,12 +695,12 @@
                             <!-- Right Box -->
                             <div class="convert-box">
                                 <label for="convertValTo">To</label>
-                                <input type="number" id="convertValTo" class="convert-input" value="100">
+                                <input type="number" id="convertValTo" class="convert-input" placeholder="Converted value">
                                 <select id="convertUnitTo" class="unit-dropdown"></select>
                             </div>
                         </div>
 
-                        <div class="conversion-formula" id="conversionFormula">1 Meter = 100 Centimeters</div>
+                        <div class="conversion-formula" id="conversionFormula">Enter a value above to convert</div>
 
                         <div class="common-conversions" id="commonConversionsList">
                             <!-- Quick cards dynamically generated -->
@@ -711,6 +713,7 @@
                     <div class="calc-card programmer-card">
                         <!-- Radix Display Rows -->
                         <div class="radix-board">
+                            <div class="prog-live-preview" id="progLivePreview" aria-live="polite"></div>
                             <div class="radix-row active" data-radix="HEX" onclick="CalVerse.setRadix('HEX')">
                                 <span class="radix-tag">HEX</span>
                                 <span class="radix-val" id="progHex">0</span>
@@ -796,7 +799,7 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="healthAge">Age (Years)</label>
-                                <input type="number" id="healthAge" value="25" min="2" max="120">
+                                <input type="number" id="healthAge" placeholder="e.g. 25" min="2" max="120">
                             </div>
                             <div class="input-card">
                                 <label>Gender</label>
@@ -807,22 +810,22 @@
                             </div>
                             <div class="input-card" id="heightMetricCard">
                                 <label for="healthHeightCm">Height (cm)</label>
-                                <input type="number" id="healthHeightCm" value="175" min="50" max="260">
+                                <input type="number" id="healthHeightCm" placeholder="e.g. 175" min="50" max="260">
                             </div>
                             <div class="input-card" id="heightImperialCard" style="display: none;">
                                 <label>Height (Feet & Inches)</label>
                                 <div class="split-inputs">
-                                    <input type="number" id="healthHeightFt" value="5" min="1" max="8" placeholder="Feet">
-                                    <input type="number" id="healthHeightIn" value="9" min="0" max="11" placeholder="Inches">
+                                    <input type="number" id="healthHeightFt" min="1" max="8" placeholder="Feet (e.g. 5)">
+                                    <input type="number" id="healthHeightIn" min="0" max="11" placeholder="Inches (e.g. 9)">
                                 </div>
                             </div>
                             <div class="input-card" id="weightMetricCard">
                                 <label for="healthWeightKg">Weight (kg)</label>
-                                <input type="number" id="healthWeightKg" value="70" min="10" max="300" step="0.5">
+                                <input type="number" id="healthWeightKg" placeholder="e.g. 70" min="10" max="300" step="0.5">
                             </div>
                             <div class="input-card" id="weightImperialCard" style="display: none;">
                                 <label for="healthWeightLbs">Weight (lbs)</label>
-                                <input type="number" id="healthWeightLbs" value="154" min="20" max="600" step="1">
+                                <input type="number" id="healthWeightLbs" placeholder="e.g. 154" min="20" max="600" step="1">
                             </div>
                         </div>
 
@@ -831,30 +834,30 @@
                         <div class="health-results">
                             <div class="bmi-gauge-card">
                                 <span class="gauge-label">Body Mass Index (BMI)</span>
-                                <div class="bmi-number" id="bmiValue">22.9</div>
-                                <div class="bmi-badge badge-normal" id="bmiCategory">Normal Weight</div>
+                                <div class="bmi-number" id="bmiValue">--</div>
+                                <div class="bmi-badge" id="bmiCategory">Enter height &amp; weight</div>
                                 
                                 <div class="bmi-meter">
                                     <div class="bmi-zone zone-under">Under</div>
                                     <div class="bmi-zone zone-normal">Normal</div>
                                     <div class="bmi-zone zone-over">Overweight</div>
                                     <div class="bmi-zone zone-obese">Obese</div>
-                                    <div class="bmi-pointer" id="bmiPointer" style="left: 45%;"></div>
+                                    <div class="bmi-pointer" id="bmiPointer" style="left: 50%; opacity: 0;"></div>
                                 </div>
                             </div>
 
                             <div class="health-stats-grid">
                                 <div class="stat-box">
                                     <span class="stat-title">Healthy Weight Range</span>
-                                    <span class="stat-val" id="healthyRangeVal">56.7 kg - 76.6 kg</span>
+                                    <span class="stat-val" id="healthyRangeVal">--</span>
                                 </div>
                                 <div class="stat-box">
                                     <span class="stat-title">Basal Metabolic Rate (BMR)</span>
-                                    <span class="stat-val" id="bmrVal">1,690 kcal / day</span>
+                                    <span class="stat-val" id="bmrVal">--</span>
                                 </div>
                                 <div class="stat-box">
                                     <span class="stat-title">Daily Maintenance Calories</span>
-                                    <span class="stat-val" id="tdeeVal">2,324 kcal / day</span>
+                                    <span class="stat-val" id="tdeeVal">--</span>
                                 </div>
                             </div>
                         </div>
@@ -884,7 +887,7 @@
                         <button class="btn-primary full-width" onclick="CalVerse.calculateDateDiff()">Calculate Difference</button>
 
                         <div class="date-result-box" id="dateDiffResult">
-                            <div class="primary-duration" id="diffPrimary">0 Days</div>
+                            <div class="primary-duration" id="diffPrimary">--</div>
                             <div class="secondary-breakdown" id="diffBreakdown">Select two dates to compare duration</div>
                         </div>
                     </div>
@@ -923,7 +926,7 @@
                                         <option value="add">Add (+)</option>
                                         <option value="sub">Subtract (−)</option>
                                     </select>
-                                    <input type="number" id="addsubDays" value="30" min="1" max="99999">
+                                    <input type="number" id="addsubDays" placeholder="e.g. 30" min="1" max="99999">
                                 </div>
                             </div>
                         </div>
@@ -953,10 +956,10 @@
                                 <span class="time-badge">TIME EXPRESSION</span>
                                 <span class="format-badge" id="timeFormatModeBadge" onclick="CalVerse.toggleTimeResultFormat()">Format: H:M:S</span>
                             </div>
-                            <div class="time-expression-display" id="timeKeypadExpression">2hour 35min + 3hour 45min</div>
+                            <div class="time-expression-display" id="timeKeypadExpression" data-placeholder="e.g. 2hour 35min + 3hour 45min"></div>
                             <div class="time-result-display-wrapper">
                                 <span class="time-equals-symbol">=</span>
-                                <span class="time-result-val" id="timeKeypadResult">6hour 20min</span>
+                                <span class="time-result-val" id="timeKeypadResult">--</span>
                                 <button class="copy-btn" onclick="CalVerse.copyTimeKeypadResult()" title="Copy time result" aria-label="Copy time result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -965,7 +968,7 @@
                                 </button>
                             </div>
                             <div class="time-unit-breakdown" id="timeKeypadBreakdown">
-                                <span>6.333 Hours</span> • <span>380 Minutes</span> • <span>22,800 Seconds</span>
+                                <span>-- Hours</span> • <span>-- Minutes</span> • <span>-- Seconds</span>
                             </div>
                         </div>
 
@@ -1014,15 +1017,15 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="timeStart">Start Time</label>
-                                <input type="time" id="timeStart" value="09:00" step="1">
+                                <input type="time" id="timeStart" step="1">
                             </div>
                             <div class="input-card">
                                 <label for="timeEnd">End Time</label>
-                                <input type="time" id="timeEnd" value="17:30" step="1">
+                                <input type="time" id="timeEnd" step="1">
                             </div>
                             <div class="input-card">
                                 <label for="timeBreak">Break / Lunch (Minutes)</label>
-                                <input type="number" id="timeBreak" value="45" min="0" max="720">
+                                <input type="number" id="timeBreak" placeholder="e.g. 45" min="0" max="720">
                             </div>
                         </div>
                         <button class="btn-primary full-width" onclick="CalVerse.calculateTimeDuration()">Compute Work Duration</button>
@@ -1030,19 +1033,19 @@
                         <div class="time-results-grid">
                             <div class="time-result-box highlight">
                                 <span class="res-title">Net Duration</span>
-                                <span class="res-value" id="timeDurationPrimary">7h 45m 00s</span>
+                                <span class="res-value" id="timeDurationPrimary">--</span>
                             </div>
                             <div class="time-result-box">
                                 <span class="res-title">Decimal Hours</span>
-                                <span class="res-value" id="timeDurationDecimal">7.75 hrs</span>
+                                <span class="res-value" id="timeDurationDecimal">--</span>
                             </div>
                             <div class="time-result-box">
                                 <span class="res-title">Total Minutes</span>
-                                <span class="res-value" id="timeDurationMinutes">465 mins</span>
+                                <span class="res-value" id="timeDurationMinutes">--</span>
                             </div>
                             <div class="time-result-box">
                                 <span class="res-title">Total Seconds</span>
-                                <span class="res-value" id="timeDurationSeconds">27,900 sec</span>
+                                <span class="res-value" id="timeDurationSeconds">--</span>
                             </div>
                         </div>
                     </div>
@@ -1053,9 +1056,9 @@
                             <div class="input-card">
                                 <label>Time 1 (HH : MM : SS)</label>
                                 <div class="split-inputs">
-                                    <input type="number" id="t1Hours" placeholder="Hours" value="3" min="0">
-                                    <input type="number" id="t1Mins" placeholder="Mins" value="45" min="0" max="59">
-                                    <input type="number" id="t1Secs" placeholder="Secs" value="30" min="0" max="59">
+                                    <input type="number" id="t1Hours" placeholder="Hours" min="0">
+                                    <input type="number" id="t1Mins" placeholder="Mins" min="0" max="59">
+                                    <input type="number" id="t1Secs" placeholder="Secs" min="0" max="59">
                                 </div>
                             </div>
 
@@ -1070,9 +1073,9 @@
                             <div class="input-card">
                                 <label>Time 2 (HH : MM : SS)</label>
                                 <div class="split-inputs">
-                                    <input type="number" id="t2Hours" placeholder="Hours" value="1" min="0">
-                                    <input type="number" id="t2Mins" placeholder="Mins" value="25" min="0" max="59">
-                                    <input type="number" id="t2Secs" placeholder="Secs" value="45" min="0" max="59">
+                                    <input type="number" id="t2Hours" placeholder="Hours" min="0">
+                                    <input type="number" id="t2Mins" placeholder="Mins" min="0" max="59">
+                                    <input type="number" id="t2Secs" placeholder="Secs" min="0" max="59">
                                 </div>
                             </div>
                         </div>
@@ -1081,15 +1084,15 @@
                         <div class="time-results-grid">
                             <div class="time-result-box highlight">
                                 <span class="res-title">Result Time</span>
-                                <span class="res-value" id="timeMathResult">5h 11m 15s</span>
+                                <span class="res-value" id="timeMathResult">--</span>
                             </div>
                             <div class="time-result-box">
                                 <span class="res-title">Total in Seconds</span>
-                                <span class="res-value" id="timeMathSecs">18,675 s</span>
+                                <span class="res-value" id="timeMathSecs">--</span>
                             </div>
                             <div class="time-result-box">
                                 <span class="res-title">Total in Minutes</span>
-                                <span class="res-value" id="timeMathMins">311.25 m</span>
+                                <span class="res-value" id="timeMathMins">--</span>
                             </div>
                         </div>
                     </div>
@@ -1168,15 +1171,15 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="discOriginalPrice" id="discOriginalPriceLabel">Original Price (₹)</label>
-                                <input type="number" id="discOriginalPrice" placeholder="100.00" value="100" min="0" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discOriginalPrice" placeholder="e.g. 100.00" min="0" step="any" oninput="CalVerse.calculateDiscount()">
                             </div>
                             <div class="input-card">
                                 <label for="discPercent">Discount (%)</label>
-                                <input type="number" id="discPercent" placeholder="20" value="20" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discPercent" placeholder="e.g. 20" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
                                 <div class="quick-chip-row">
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(10)">10%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(15)">15%</button>
-                                    <button class="quick-pct-chip active" onclick="CalVerse.setDiscountPct(20)">20%</button>
+                                    <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(20)">20%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(30)">30%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(50)">50%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(70)">70%</button>
@@ -1184,11 +1187,11 @@
                             </div>
                             <div class="input-card">
                                 <label for="discCoupon">Extra Coupon Discount (%) <span class="badge-optional">Optional</span></label>
-                                <input type="number" id="discCoupon" placeholder="0" value="0" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discCoupon" placeholder="e.g. 0" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
                             </div>
                             <div class="input-card">
                                 <label for="discTax">Sales Tax (%) <span class="badge-optional">Optional</span></label>
-                                <input type="number" id="discTax" placeholder="0" value="0" min="0" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discTax" placeholder="e.g. 0" min="0" step="any" oninput="CalVerse.calculateDiscount()">
                             </div>
                         </div>
 
@@ -1196,17 +1199,17 @@
                         <div class="discount-result-card" id="discountResultCard">
                             <div class="result-hero-box">
                                 <span class="hero-label">Final Price to Pay</span>
-                                <div class="hero-val" id="discFinalPrice">₹80.00</div>
-                                <div class="savings-tag" id="discSavingsTag">You save ₹20.00 (20%)</div>
+                                <div class="hero-val" id="discFinalPrice">--</div>
+                                <div class="savings-tag" id="discSavingsTag">Enter price above</div>
                             </div>
                             <div class="receipt-breakdown-grid">
                                 <div class="breakdown-item">
                                     <span>Original Price</span>
-                                    <strong id="discOrigShow">₹100.00</strong>
+                                    <strong id="discOrigShow">--</strong>
                                 </div>
                                 <div class="breakdown-item">
                                     <span>Discount Amount</span>
-                                    <strong class="text-green" id="discAmountShow">-₹20.00</strong>
+                                    <strong class="text-green" id="discAmountShow">--</strong>
                                 </div>
                                 <div class="breakdown-item" id="discCouponRow" style="display: none;">
                                     <span>Extra Coupon</span>
@@ -1225,15 +1228,15 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="tipBillAmount" id="tipBillAmountLabel">Bill Amount (₹)</label>
-                                <input type="number" id="tipBillAmount" placeholder="85.00" value="85" min="0" step="any" oninput="CalVerse.calculateTip()">
+                                <input type="number" id="tipBillAmount" placeholder="e.g. 85.00" min="0" step="any" oninput="CalVerse.calculateTip()">
                             </div>
                             <div class="input-card">
                                 <label for="tipPercent">Tip Percentage (%)</label>
-                                <input type="number" id="tipPercent" placeholder="15" value="15" min="0" step="any" oninput="CalVerse.calculateTip()">
+                                <input type="number" id="tipPercent" placeholder="e.g. 15" min="0" step="any" oninput="CalVerse.calculateTip()">
                                 <div class="quick-chip-row">
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(0)">0%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(10)">10%</button>
-                                    <button class="quick-pct-chip active" onclick="CalVerse.setTipPct(15)">15%</button>
+                                    <button class="quick-pct-chip" onclick="CalVerse.setTipPct(15)">15%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(18)">18%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(20)">20%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(25)">25%</button>
@@ -1243,7 +1246,7 @@
                                 <label for="tipPeopleCount">Number of People to Split</label>
                                 <div class="stepper-wrap">
                                     <button class="stepper-btn" onclick="CalVerse.stepTipPeople(-1)" aria-label="Decrease people count">−</button>
-                                    <input type="number" id="tipPeopleCount" value="2" min="1" max="100" oninput="CalVerse.calculateTip()">
+                                    <input type="number" id="tipPeopleCount" placeholder="e.g. 2" min="1" max="100" oninput="CalVerse.calculateTip()">
                                     <button class="stepper-btn" onclick="CalVerse.stepTipPeople(1)" aria-label="Increase people count">+</button>
                                 </div>
                             </div>
@@ -1259,30 +1262,30 @@
                             <div class="split-highlight-box">
                                 <div class="split-column">
                                     <span class="col-label">Each Person Pays</span>
-                                    <div class="col-val text-primary-accent" id="tipPerPersonVal">$48.88</div>
+                                    <div class="col-val text-primary-accent" id="tipPerPersonVal">--</div>
                                 </div>
                                 <div class="split-divider"></div>
                                 <div class="split-column">
                                     <span class="col-label">Tip Per Person</span>
-                                    <div class="col-val text-green" id="tipPerPersonTipVal">$6.38</div>
+                                    <div class="col-val text-green" id="tipPerPersonTipVal">--</div>
                                 </div>
                             </div>
                             <div class="receipt-breakdown-grid" style="margin-top: 14px;">
                                 <div class="breakdown-item">
                                     <span>Total Bill Amount</span>
-                                    <strong id="tipTotalBillShow">$85.00</strong>
+                                    <strong id="tipTotalBillShow">--</strong>
                                 </div>
                                 <div class="breakdown-item">
                                     <span>Total Tip Amount</span>
-                                    <strong class="text-green" id="tipTotalTipShow">$12.75</strong>
+                                    <strong class="text-green" id="tipTotalTipShow">--</strong>
                                 </div>
                                 <div class="breakdown-item">
                                     <span>Total with Tip</span>
-                                    <strong id="tipGrandTotalShow">$97.75</strong>
+                                    <strong id="tipGrandTotalShow">--</strong>
                                 </div>
                                 <div class="breakdown-item">
                                     <span>Number of People</span>
-                                    <strong id="tipPeopleCountShow">2</strong>
+                                    <strong id="tipPeopleCountShow">--</strong>
                                 </div>
                             </div>
                         </div>
@@ -1311,17 +1314,17 @@
                         <div class="coeff-inputs-row">
                             <div class="coeff-item">
                                 <label>a <span class="coeff-hint">(x² coefficient)</span></label>
-                                <input type="number" id="quadA" placeholder="1" value="1" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadA" placeholder="1" step="any" oninput="CalVerse.solveQuadratic()">
                             </div>
                             <div class="coeff-separator">×² +</div>
                             <div class="coeff-item">
                                 <label>b <span class="coeff-hint">(x coefficient)</span></label>
-                                <input type="number" id="quadB" placeholder="-5" value="-5" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadB" placeholder="-5" step="any" oninput="CalVerse.solveQuadratic()">
                             </div>
                             <div class="coeff-separator">× +</div>
                             <div class="coeff-item">
                                 <label>c <span class="coeff-hint">(constant)</span></label>
-                                <input type="number" id="quadC" placeholder="6" value="6" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadC" placeholder="6" step="any" oninput="CalVerse.solveQuadratic()">
                             </div>
                             <div class="coeff-separator">= 0</div>
                         </div>
@@ -1329,7 +1332,7 @@
                         <!-- Live Equation Preview -->
                         <div class="live-equation-display" id="quadLiveEquation">
                             <span class="live-eq-label">Your Equation:</span>
-                            <span class="live-eq-text" id="quadLiveEqText">1x² − 5x + 6 = 0</span>
+                            <span class="live-eq-text" id="quadLiveEqText">?x² + ?x + ? = 0</span>
                         </div>
 
                         <!-- Roots Result -->
@@ -1337,23 +1340,23 @@
                             <div class="roots-highlight">
                                 <div class="root-box">
                                     <span class="root-label">Root x₁</span>
-                                    <div class="root-val" id="quadRoot1">3.0000</div>
+                                    <div class="root-val" id="quadRoot1">--</div>
                                 </div>
                                 <div class="root-box">
                                     <span class="root-label">Root x₂</span>
-                                    <div class="root-val" id="quadRoot2">2.0000</div>
+                                    <div class="root-val" id="quadRoot2">--</div>
                                 </div>
                             </div>
                             <div class="steps-box" id="quadStepsBox">
                                 <h5>📝 Step-by-Step Solution:</h5>
                                 <div class="step-line" id="quadStepDisc">
-                                    <span class="step-num">1.</span> Discriminant: Δ = b² − 4ac = (−5)² − 4(1)(6) = 1 &gt; 0 → Two Real Roots
+                                    <span class="step-num">1.</span> Enter coefficients a, b, and c above to compute discriminant Δ
                                 </div>
                                 <div class="step-line" id="quadStepFormula">
-                                    <span class="step-num">2.</span> Quadratic Formula: x = (−b ± √Δ) / 2a = (5 ± 1) / 2
+                                    <span class="step-num">2.</span> Quadratic Formula: x = (−b ± √Δ) / 2a
                                 </div>
                                 <div class="step-line" id="quadStepVertex">
-                                    <span class="step-num">3.</span> Vertex: (h, k) = (2.50, −0.25) • Opens Upward (Minimum)
+                                    <span class="step-num">3.</span> Vertex: (h, k) = (−−, −−)
                                 </div>
                             </div>
                         </div>
@@ -1368,19 +1371,19 @@
                         <div class="system-inputs-grid">
                             <div class="system-row">
                                 <span class="eq-tag">Eq 1:</span>
-                                <input type="number" id="linA1" placeholder="2" value="2" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linA1" placeholder="2" step="any" oninput="CalVerse.solveLinearSystem()">
                                 <span class="system-var">x +</span>
-                                <input type="number" id="linB1" placeholder="3" value="3" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linB1" placeholder="3" step="any" oninput="CalVerse.solveLinearSystem()">
                                 <span class="system-var">y =</span>
-                                <input type="number" id="linC1" placeholder="13" value="13" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linC1" placeholder="13" step="any" oninput="CalVerse.solveLinearSystem()">
                             </div>
                             <div class="system-row">
                                 <span class="eq-tag">Eq 2:</span>
-                                <input type="number" id="linA2" placeholder="1" value="1" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linA2" placeholder="1" step="any" oninput="CalVerse.solveLinearSystem()">
                                 <span class="system-var">x +</span>
-                                <input type="number" id="linB2" placeholder="-2" value="-2" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linB2" placeholder="-2" step="any" oninput="CalVerse.solveLinearSystem()">
                                 <span class="system-var">y =</span>
-                                <input type="number" id="linC2" placeholder="-4" value="-4" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linC2" placeholder="-4" step="any" oninput="CalVerse.solveLinearSystem()">
                             </div>
                         </div>
 
@@ -1388,23 +1391,23 @@
                             <div class="roots-highlight">
                                 <div class="root-box">
                                     <span class="root-label">Value of x</span>
-                                    <div class="root-val" id="linResultX">2.0000</div>
+                                    <div class="root-val" id="linResultX">--</div>
                                 </div>
                                 <div class="root-box">
                                     <span class="root-label">Value of y</span>
-                                    <div class="root-val" id="linResultY">3.0000</div>
+                                    <div class="root-val" id="linResultY">--</div>
                                 </div>
                             </div>
                             <div class="steps-box" id="linStepsBox">
                                 <h5>📝 Cramer's Rule Solution:</h5>
                                 <div class="step-line" id="linStepD">
-                                    <span class="step-num">D</span> = (a₁·b₂ − a₂·b₁) = (2)(−2) − (1)(3) = −7
+                                    <span class="step-num">D</span> Enter all 6 coefficients above to solve automatically
                                 </div>
                                 <div class="step-line" id="linStepDx">
-                                    <span class="step-num">Dₓ</span> = (c₁·b₂ − c₂·b₁) = (13)(−2) − (−4)(3) = −14 → x = Dₓ/D = 2
+                                    <span class="step-num">Dₓ</span> = (c₁·b₂ − c₂·b₁)
                                 </div>
                                 <div class="step-line" id="linStepDy">
-                                    <span class="step-num">Dᵧ</span> = (a₁·c₂ − a₂·c₁) = (2)(−4) − (1)(13) = −21 → y = Dᵧ/D = 3
+                                    <span class="step-num">Dᵧ</span> = (a₁·c₂ − a₂·c₁)
                                 </div>
                             </div>
                         </div>
@@ -1416,9 +1419,9 @@
                             <!-- Fraction 1 -->
                             <div class="fraction-input-box">
                                 <span class="frac-tag">Fraction 1</span>
-                                <input type="number" id="fracNum1" placeholder="3" value="3" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracNum1" placeholder="3" oninput="CalVerse.calculateFraction()">
                                 <div class="frac-bar"></div>
-                                <input type="number" id="fracDen1" placeholder="4" value="4" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracDen1" placeholder="4" oninput="CalVerse.calculateFraction()">
                             </div>
 
                             <!-- Operator Selector -->
@@ -1434,9 +1437,9 @@
                             <!-- Fraction 2 -->
                             <div class="fraction-input-box">
                                 <span class="frac-tag">Fraction 2</span>
-                                <input type="number" id="fracNum2" placeholder="2" value="2" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracNum2" placeholder="2" oninput="CalVerse.calculateFraction()">
                                 <div class="frac-bar"></div>
-                                <input type="number" id="fracDen2" placeholder="3" value="3" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracDen2" placeholder="3" oninput="CalVerse.calculateFraction()">
                             </div>
                         </div>
 
@@ -1444,21 +1447,21 @@
                             <div class="roots-highlight">
                                 <div class="root-box">
                                     <span class="root-label">Simplified Fraction</span>
-                                    <div class="root-val" id="fracResultFrac">17 / 12</div>
+                                    <div class="root-val" id="fracResultFrac">--</div>
                                 </div>
                                 <div class="root-box">
                                     <span class="root-label">Mixed Number</span>
-                                    <div class="root-val" id="fracResultMixed">1  5/12</div>
+                                    <div class="root-val" id="fracResultMixed">--</div>
                                 </div>
                                 <div class="root-box">
                                     <span class="root-label">Decimal</span>
-                                    <div class="root-val" id="fracResultDecimal">1.4167</div>
+                                    <div class="root-val" id="fracResultDecimal">--</div>
                                 </div>
                             </div>
                             <div class="steps-box" id="fracStepsBox">
                                 <h5>📝 Step-by-Step Simplification:</h5>
-                                <div class="step-line" id="fracStep1">Computation: Numerator = 17, Denominator = 12</div>
-                                <div class="step-line" id="fracStep2">GCD Reduction by 1: 17/12 = 17/12</div>
+                                <div class="step-line" id="fracStep1">Enter numerators and denominators above to simplify</div>
+                                <div class="step-line" id="fracStep2"></div>
                             </div>
                         </div>
                     </div>
@@ -1469,7 +1472,7 @@
                     <div class="stats-card">
                         <div class="stats-input-section">
                             <label for="statsDataInput">Dataset Values (Separated by commas, spaces, or lines)</label>
-                            <textarea id="statsDataInput" rows="3" placeholder="e.g. 12, 45, 67, 23, 89, 45, 90, 34, 56, 78" oninput="CalVerse.calculateStats()">12, 45, 67, 23, 89, 45, 90, 34, 56, 78</textarea>
+                            <textarea id="statsDataInput" rows="3" placeholder="e.g. 12, 45, 67, 23, 89, 45, 90, 34, 56, 78" oninput="CalVerse.calculateStats()"></textarea>
                             
                             <div class="stats-presets-row">
                                 <span class="preset-label">Quick Presets:</span>
@@ -1485,51 +1488,51 @@
                         <div class="stats-metrics-grid" id="statsMetricsGrid">
                             <div class="metric-card">
                                 <span class="metric-label">Mean (x̄)</span>
-                                <div class="metric-val" id="statMean">53.90</div>
+                                <div class="metric-val" id="statMean">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Median</span>
-                                <div class="metric-val" id="statMedian">50.50</div>
+                                <div class="metric-val" id="statMedian">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Mode</span>
-                                <div class="metric-val" id="statMode">45</div>
+                                <div class="metric-val" id="statMode">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Sample Std Dev (s)</span>
-                                <div class="metric-val text-green" id="statSampleStdDev">26.83</div>
+                                <div class="metric-val text-green" id="statSampleStdDev">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Population Std Dev (σ)</span>
-                                <div class="metric-val text-green" id="statPopStdDev">25.45</div>
+                                <div class="metric-val text-green" id="statPopStdDev">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Variance (s²)</span>
-                                <div class="metric-val" id="statVariance">719.88</div>
+                                <div class="metric-val" id="statVariance">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Count (N)</span>
-                                <div class="metric-val" id="statCount">10</div>
+                                <div class="metric-val" id="statCount">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Sum (Σx)</span>
-                                <div class="metric-val" id="statSum">539.00</div>
+                                <div class="metric-val" id="statSum">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Min / Max</span>
-                                <div class="metric-val" id="statMinMax">12 / 90</div>
+                                <div class="metric-val" id="statMinMax">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Range</span>
-                                <div class="metric-val" id="statRange">78.00</div>
+                                <div class="metric-val" id="statRange">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Quartiles (Q₁, Q₃)</span>
-                                <div class="metric-val" id="statQuartiles">31.25 / 72.50</div>
+                                <div class="metric-val" id="statQuartiles">--</div>
                             </div>
                             <div class="metric-card">
                                 <span class="metric-label">Interquartile (IQR)</span>
-                                <div class="metric-val" id="statIQR">41.25</div>
+                                <div class="metric-val" id="statIQR">--</div>
                             </div>
                         </div>
 
@@ -1563,27 +1566,27 @@
                             <div class="five-number-summary" id="fiveNumberSummary">
                                 <div class="summary-stat-chip">
                                     <span class="stat-chip-lbl">MIN</span>
-                                    <strong class="stat-chip-val" id="fiveNumMin">12</strong>
+                                    <strong class="stat-chip-val" id="fiveNumMin">--</strong>
                                 </div>
                                 <div class="summary-stat-chip">
                                     <span class="stat-chip-lbl">Q₁ (25%)</span>
-                                    <strong class="stat-chip-val" id="fiveNumQ1">31.25</strong>
+                                    <strong class="stat-chip-val" id="fiveNumQ1">--</strong>
                                 </div>
                                 <div class="summary-stat-chip highlight-med">
                                     <span class="stat-chip-lbl">MEDIAN (50%)</span>
-                                    <strong class="stat-chip-val text-amber" id="fiveNumMed">50.50</strong>
+                                    <strong class="stat-chip-val text-amber" id="fiveNumMed">--</strong>
                                 </div>
                                 <div class="summary-stat-chip">
                                     <span class="stat-chip-lbl">Q₃ (75%)</span>
-                                    <strong class="stat-chip-val" id="fiveNumQ3">72.50</strong>
+                                    <strong class="stat-chip-val" id="fiveNumQ3">--</strong>
                                 </div>
                                 <div class="summary-stat-chip">
                                     <span class="stat-chip-lbl">MAX</span>
-                                    <strong class="stat-chip-val" id="fiveNumMax">90</strong>
+                                    <strong class="stat-chip-val" id="fiveNumMax">--</strong>
                                 </div>
                                 <div class="summary-stat-chip highlight-iqr">
                                     <span class="stat-chip-lbl">IQR SPREAD</span>
-                                    <strong class="stat-chip-val text-purple" id="fiveNumIQR">41.25</strong>
+                                    <strong class="stat-chip-val text-purple" id="fiveNumIQR">--</strong>
                                 </div>
                             </div>
                         </div>
@@ -1878,6 +1881,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">Copied to clipboard!</div>
 
-    <script type="module" src="src/main.js?v=7.0.8"></script>
+    <script type="module" src="src/main.js?v=7.0.9"></script>
 </body>
 </html>

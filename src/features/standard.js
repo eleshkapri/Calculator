@@ -42,6 +42,45 @@ export class StandardCalculator extends BaseCalculator {
         return type;
     }
 
+    #computeLivePreview(type, data) {
+        const exprRaw = (data.expr || '').trim();
+        if (!exprRaw || exprRaw.endsWith('=')) return '';
+
+        let candidate = '';
+        if (data.pendingOperatorEntry) {
+            if (exprRaw.endsWith(')')) {
+                candidate = exprRaw;
+            } else if (exprRaw.endsWith('(')) {
+                return '';
+            } else {
+                candidate = exprRaw.replace(/(?:\s*[+\−×÷\^]|\bmod)\s*$/i, '').trim();
+            }
+        } else if (exprRaw.endsWith(')') && data.waitingForNewNumber) {
+            candidate = exprRaw;
+        } else {
+            candidate = `${data.expr}${data.current}`.trim();
+        }
+
+        if (!candidate) return '';
+
+        // Require an explicit operator, function, or parenthesis before showing live preview
+        if (!/[+\−×÷\^()%]|\bmod\b|\b(sin|cos|tan|asin|acos|atan|sqrt|cbrt|ln|log|exp|abs|ceil|floor|round|frac|trunc|fact|sqr|cube|twoPow|tenPow)\b/i.test(candidate)) {
+            return '';
+        }
+
+        const openCount = (candidate.match(/\(/g) || []).length;
+        const closeCount = (candidate.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+            candidate += ')'.repeat(openCount - closeCount);
+        }
+
+        const res = evaluateMath(candidate, state.angleMode);
+        if (!res || res === 'Error' || res === 'NaN' || res === 'Infinity' || res === '-Infinity') {
+            return '';
+        }
+        return `= ${res}`;
+    }
+
     /**
      * Synchronizes DOM display inputs and expression labels with state values.
      * @param {'std'|'sci'|'standard'|'scientific'} [type='std']
@@ -54,10 +93,14 @@ export class StandardCalculator extends BaseCalculator {
         const dispElem = document.getElementById(`${type}Display`);
         const exprElem = document.getElementById(`${type}Expression`);
         const memElem = document.getElementById(`${type}MemoryIndicator`);
+        const previewElem = document.getElementById(`${type}LivePreview`);
 
         if (dispElem) {
-            dispElem.value = data.current;
-            const len = data.current ? data.current.length : 1;
+            const isIdlePlaceholder =
+                (!data.expr && data.current === '0' && !data.hasInput) ||
+                (Boolean(data.pendingOperatorEntry) && data.current === '0');
+            dispElem.value = isIdlePlaceholder ? '' : data.current;
+            const len = dispElem.value ? dispElem.value.length : 1;
             if (len > 13) {
                 dispElem.style.fontSize = 'clamp(1.6rem, 5.5vw, 2.2rem)';
             } else if (len > 9) {
@@ -68,6 +111,7 @@ export class StandardCalculator extends BaseCalculator {
         }
         if (exprElem) exprElem.textContent = data.expr;
         if (memElem) memElem.textContent = (state.memory && state.memory[type] !== 0) ? `M (${state.memory[type]})` : '';
+        if (previewElem) previewElem.textContent = this.#computeLivePreview(type, data);
     }
 
     /**
@@ -90,7 +134,10 @@ export class StandardCalculator extends BaseCalculator {
                 // Operator after equals: chain forward using previous computed answer
                 if (data.current === 'Error') data.current = '0';
                 data.expr = `${data.current} ${op} `;
+                data.current = '0';
                 data.waitingForNewNumber = true;
+                data.pendingOperatorEntry = true;
+                data.hasInput = true;
                 this.updateDisplay(type);
                 return;
             } else if (op === '%') {
@@ -99,14 +146,18 @@ export class StandardCalculator extends BaseCalculator {
                 data.expr = `${data.current}% =`;
                 data.current = pct;
                 data.waitingForNewNumber = true;
+                data.pendingOperatorEntry = false;
+                data.hasInput = true;
                 this.updateDisplay(type);
                 return;
             } else {
                 // New digit or constant after equals: reset expression line
                 data.expr = '';
+                data.pendingOperatorEntry = false;
                 if (op === '.') {
                     data.current = '0.';
                     data.waitingForNewNumber = false;
+                    data.hasInput = true;
                     this.updateDisplay(type);
                     return;
                 }
@@ -126,10 +177,13 @@ export class StandardCalculator extends BaseCalculator {
                 data.current = '0';
             }
             data.waitingForNewNumber = true;
+            data.pendingOperatorEntry = true;
+            data.hasInput = true;
         } else if (op === '%') {
             const curNum = parseFloat(data.current);
             if (!Number.isFinite(curNum) || data.current === 'Error') {
                 data.current = '0';
+                data.pendingOperatorEntry = false;
                 this.updateDisplay(type);
                 return;
             }
@@ -151,6 +205,8 @@ export class StandardCalculator extends BaseCalculator {
                 data.waitingForNewNumber = false;
             }
             data.current = formatted;
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         } else if (op === '()' || op === '(' || op === ')') {
             const expr = data.expr || '';
             const openCount = (expr.match(/\(/g) || []).length;
@@ -166,6 +222,8 @@ export class StandardCalculator extends BaseCalculator {
                     data.expr += (expr && !expr.endsWith(' ') && !expr.endsWith('(') ? ' ' : '') + '(';
                 }
                 data.waitingForNewNumber = true;
+                data.pendingOperatorEntry = true;
+                data.hasInput = true;
             } else if (openCount > closeCount) {
                 if (data.waitingForNewNumber && expr.trim().endsWith(')')) {
                     data.expr = expr.trimEnd() + ')';
@@ -175,6 +233,8 @@ export class StandardCalculator extends BaseCalculator {
                     data.current = '0';
                 }
                 data.waitingForNewNumber = true;
+                data.pendingOperatorEntry = false;
+                data.hasInput = true;
             }
         } else if (op === '.') {
             if (data.waitingForNewNumber) {
@@ -183,12 +243,18 @@ export class StandardCalculator extends BaseCalculator {
             } else if (!data.current.includes('.')) {
                 data.current += '.';
             }
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         } else if (op === 'π') {
             data.current = Math.PI.toString();
             data.waitingForNewNumber = true;
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         } else if (op === 'e') {
             data.current = Math.E.toString();
             data.waitingForNewNumber = true;
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         } else {
             // Numeric digit 0-9
             if (data.current === '0' || data.current === 'Error' || data.waitingForNewNumber) {
@@ -197,6 +263,8 @@ export class StandardCalculator extends BaseCalculator {
             } else {
                 data.current += val;
             }
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         }
         this.updateDisplay(type);
     }
@@ -212,6 +280,8 @@ export class StandardCalculator extends BaseCalculator {
             state[type].expr = '';
             state[type].current = '0';
             state[type].waitingForNewNumber = false;
+            state[type].pendingOperatorEntry = false;
+            state[type].hasInput = false;
             this.updateDisplay(type);
         }
     }
@@ -231,8 +301,16 @@ export class StandardCalculator extends BaseCalculator {
         }
         if (data.current.length > 1 && data.current !== 'Error') {
             data.current = data.current.slice(0, -1);
+            data.pendingOperatorEntry = false;
         } else {
             data.current = '0';
+            if (!data.expr) {
+                data.hasInput = false;
+                data.pendingOperatorEntry = false;
+            } else {
+                data.pendingOperatorEntry = true;
+                data.waitingForNewNumber = true;
+            }
         }
         this.updateDisplay(type);
     }
@@ -249,6 +327,8 @@ export class StandardCalculator extends BaseCalculator {
 
         if (data.current !== '0' && data.current !== 'Error') {
             data.current = (parseFloat(data.current) * -1).toString();
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
             this.updateDisplay(type);
         }
     }
@@ -283,9 +363,13 @@ export class StandardCalculator extends BaseCalculator {
             data.expr = `${fullExpr} =`;
             data.current = res;
             data.waitingForNewNumber = true;
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         } else {
             data.current = 'Error';
             data.waitingForNewNumber = true;
+            data.pendingOperatorEntry = false;
+            data.hasInput = true;
         }
         this.updateDisplay(type);
     }
@@ -302,6 +386,8 @@ export class StandardCalculator extends BaseCalculator {
         if (state.memory && state[type]) {
             state[type].current = state.memory[type].toString();
             state[type].waitingForNewNumber = true;
+            state[type].pendingOperatorEntry = false;
+            state[type].hasInput = true;
             this.updateDisplay(type);
         }
     }

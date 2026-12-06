@@ -78,26 +78,57 @@ export class HealthCalculator extends BaseCalculator {
     calculate(withAudio = true) {
         if (withAudio) this.playFeedback(600);
         const unit = state.health.unit;
+        const resetOutputs = (msg = 'Enter height & weight') => {
+            const valEl = document.getElementById('bmiValue');
+            const badgeEl = document.getElementById('bmiCategory');
+            const pointerEl = document.getElementById('bmiPointer');
+            const rangeEl = document.getElementById('healthyRangeVal');
+            const bmrEl = document.getElementById('bmrVal');
+            const tdeeEl = document.getElementById('tdeeVal');
+            if (valEl) valEl.textContent = '--';
+            if (badgeEl) {
+                badgeEl.textContent = msg;
+                badgeEl.className = 'bmi-badge';
+            }
+            if (pointerEl) pointerEl.style.opacity = '0';
+            if (rangeEl) rangeEl.textContent = '--';
+            if (bmrEl) bmrEl.textContent = '--';
+            if (tdeeEl) tdeeEl.textContent = '--';
+        };
+
         let heightM = 0;
         let weightKg = 0;
 
         if (unit === 'metric') {
-            const hCm = getFloatVal('healthHeightCm');
-            const wKg = getFloatVal('healthWeightKg');
+            const hRaw = document.getElementById('healthHeightCm')?.value?.trim() || '';
+            const wRaw = document.getElementById('healthWeightKg')?.value?.trim() || '';
+            if (!hRaw || !wRaw) {
+                resetOutputs();
+                return;
+            }
+            const hCm = parseFloat(hRaw);
+            const wKg = parseFloat(wRaw);
             heightM = hCm / 100;
             weightKg = wKg;
         } else {
-            const feet = getFloatVal('healthHeightFt');
-            const inches = getFloatVal('healthHeightIn');
-            const lbs = getFloatVal('healthWeightLbs');
+            const ftRaw = document.getElementById('healthHeightFt')?.value?.trim() || '';
+            const inRaw = document.getElementById('healthHeightIn')?.value?.trim() || '';
+            const lbsRaw = document.getElementById('healthWeightLbs')?.value?.trim() || '';
+            if ((!ftRaw && !inRaw) || !lbsRaw) {
+                resetOutputs();
+                return;
+            }
+            const feet = parseFloat(ftRaw) || 0;
+            const inches = parseFloat(inRaw) || 0;
+            const lbs = parseFloat(lbsRaw) || 0;
             heightM = ((feet * 12) + inches) * 0.0254;
             weightKg = lbs * 0.453592;
         }
 
-        const age = getFloatVal('healthAge') || 25;
-        const gender = document.querySelector('input[name="healthGender"]:checked')?.value || 'male';
-
-        if (heightM <= 0 || weightKg <= 0) return;
+        if (!Number.isFinite(heightM) || !Number.isFinite(weightKg) || heightM <= 0 || weightKg <= 0) {
+            resetOutputs('Enter valid measurements');
+            return;
+        }
 
         // BMI Computation
         const bmi = weightKg / (heightM * heightM);
@@ -136,6 +167,7 @@ export class HealthCalculator extends BaseCalculator {
             badgeEl.className = `bmi-badge ${badgeClass}`;
         }
         if (pointerEl) {
+            pointerEl.style.opacity = '1';
             pointerEl.style.left = `${gaugePct.toFixed(1)}%`;
         }
 
@@ -154,6 +186,19 @@ export class HealthCalculator extends BaseCalculator {
             }
         }
 
+        const ageRaw = document.getElementById('healthAge')?.value?.trim() || '';
+        const age = parseFloat(ageRaw);
+        const bmrEl = document.getElementById('bmrVal');
+        const tdeeEl = document.getElementById('tdeeVal');
+
+        if (!ageRaw || !Number.isFinite(age) || age <= 0) {
+            if (bmrEl) bmrEl.textContent = '--';
+            if (tdeeEl) tdeeEl.textContent = '--';
+            return;
+        }
+
+        const gender = document.querySelector('input[name="healthGender"]:checked')?.value || 'male';
+
         // Basal Metabolic Rate (BMR) - Mifflin-St Jeor formula
         let bmr = (10 * weightKg) + (6.25 * heightM * 100) - (5 * age);
         bmr = gender === 'male' ? bmr + 5 : bmr - 161;
@@ -161,10 +206,7 @@ export class HealthCalculator extends BaseCalculator {
         // Total Daily Energy Expenditure (TDEE) with light activity factor (1.375x)
         const tdee = bmr * 1.375;
 
-        const bmrEl = document.getElementById('bmrVal');
         if (bmrEl) bmrEl.textContent = `${Math.round(bmr).toLocaleString()} kcal / day`;
-
-        const tdeeEl = document.getElementById('tdeeVal');
         if (tdeeEl) tdeeEl.textContent = `${Math.round(tdee).toLocaleString()} kcal / day`;
     }
 }

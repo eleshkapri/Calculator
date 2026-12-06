@@ -158,6 +158,39 @@ export class ProgrammerCalculator extends BaseCalculator {
     }
 
     /**
+     * Evaluates a binary bitwise or arithmetic BigInt operation safely.
+     * @private
+     * @param {bigint} a
+     * @param {bigint} b
+     * @param {string} op
+     * @returns {bigint}
+     */
+    #computeBinaryOp(a, b, op) {
+        try {
+            switch (op) {
+                case 'AND': return a & b;
+                case 'OR':  return a | b;
+                case 'XOR': return a ^ b;
+                case '<<':
+                case 'LSH': return a << (b & 63n);
+                case '>>':
+                case 'RSH': return a >> (b & 63n);
+                case '+':   return a + b;
+                case '−':
+                case '-':   return a - b;
+                case '×':
+                case '*':   return a * b;
+                case '÷':
+                case '/':   return b === 0n ? 0n : a / b;
+                case '%':   return b === 0n ? 0n : a % b;
+                default:    return b;
+            }
+        } catch (e) {
+            return 0n;
+        }
+    }
+
+    /**
      * Evaluates buffered bitwise or binary arithmetic operation.
      */
     calculate() {
@@ -165,32 +198,7 @@ export class ProgrammerCalculator extends BaseCalculator {
         const p = state.prog;
         if (p.pendingOp === null || p.storedVal === null) return;
 
-        const a = p.storedVal;
-        const b = p.val;
-        let res = 0n;
-
-        try {
-            switch (p.pendingOp) {
-                case 'AND': res = a & b; break;
-                case 'OR':  res = a | b; break;
-                case 'XOR': res = a ^ b; break;
-                case '<<':
-                case 'LSH': res = a << (b & 63n); break;
-                case '>>':
-                case 'RSH': res = a >> (b & 63n); break;
-                case '+':   res = a + b; break;
-                case '−':
-                case '-':   res = a - b; break;
-                case '×':
-                case '*':   res = a * b; break;
-                case '÷':
-                case '/':   res = b === 0n ? 0n : a / b; break;
-                case '%':   res = b === 0n ? 0n : a % b; break;
-                default:    res = b; break;
-            }
-        } catch (e) {
-            res = 0n;
-        }
+        const res = this.#computeBinaryOp(p.storedVal, p.val, p.pendingOp);
 
         p.val = res & this.getMask();
         p.currentInput = p.val.toString(this.#getRadixBase(p.radix)).toUpperCase();
@@ -269,11 +277,30 @@ export class ProgrammerCalculator extends BaseCalculator {
         const decEl = document.getElementById('progDec');
         const octEl = document.getElementById('progOct');
         const binEl = document.getElementById('progBin');
+        const previewEl = document.getElementById('progLivePreview');
 
         if (hexEl) hexEl.textContent = hex || '0';
         if (decEl) decEl.textContent = dec || '0';
         if (octEl) octEl.textContent = oct || '0';
         if (binEl) binEl.textContent = bin;
+
+        if (previewEl) {
+            if (p.pendingOp !== null && p.storedVal !== null) {
+                const base = this.#getRadixBase(p.radix);
+                const mask = this.getMask();
+                const aStr = (p.storedVal & mask).toString(base).toUpperCase();
+                if (p.waitingForNew) {
+                    previewEl.textContent = `${aStr} ${p.pendingOp}`;
+                } else {
+                    const bStr = (p.val & mask).toString(base).toUpperCase();
+                    const res = this.#computeBinaryOp(p.storedVal, p.val, p.pendingOp);
+                    const resStr = (res & mask).toString(base).toUpperCase();
+                    previewEl.textContent = `${aStr} ${p.pendingOp} ${bStr} = ${resStr} (${p.radix})`;
+                }
+            } else {
+                previewEl.textContent = '';
+            }
+        }
     }
 
     /**
