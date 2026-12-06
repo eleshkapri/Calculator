@@ -44,7 +44,7 @@ export function initKeyboard() {
 
         if (isEditable) {
             if (e.key === 'Enter' && state.currentMode === 'graphing') {
-                GraphEngine.render();
+                GraphEngine.plot();
             }
             return;
         }

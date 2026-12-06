@@ -22,7 +22,7 @@
 
 import { BaseCalculator } from './base.js';
 import { SoundFx } from '../core/sound.js';
-import { copyToClipboard, escapeHtml } from '../core/dom.js';
+import { copyToClipboard, escapeHtml, showToast } from '../core/dom.js';
 import { addHistory } from './standard.js';
 
 export class TimeCalculator extends BaseCalculator {
@@ -41,7 +41,7 @@ export class TimeCalculator extends BaseCalculator {
         this.swLaps = [];
         this.epochTickerInterval = null;
 
-        // Keypad State
+        // Keypad State (clean empty screen until user enters duration and clicks =)
         this.keypadExpr = '';
         this.keypadBuffer = '';
         this.keypadFormatMode = 'HMS'; // 'HMS', 'DEC', 'MIN', 'SEC'
@@ -51,41 +51,13 @@ export class TimeCalculator extends BaseCalculator {
     }
 
     /**
-     * Bootstraps default displays and starts the live epoch ticker.
+     * Initializes screen cleanly without pre-filled answers and starts the live epoch ticker.
      */
     init() {
-        if (!this.isInitialized) {
-            this.markInitialized();
-
-            ['timeStart', 'timeEnd', 'timeBreak'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => this.calculateDuration(false));
-                    el.addEventListener('change', () => this.calculateDuration(false));
-                }
-            });
-
-            ['t1Hours', 't1Mins', 't1Secs', 't2Hours', 't2Mins', 't2Secs', 'timeMathOp'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => this.calculateMath(false));
-                    el.addEventListener('change', () => this.calculateMath(false));
-                }
-            });
-
-            const epIn = document.getElementById('epochInput');
-            if (epIn) epIn.addEventListener('input', () => this.convertEpochToDate(false));
-
-            const dtEpIn = document.getElementById('dateToEpochInput');
-            if (dtEpIn) {
-                dtEpIn.addEventListener('input', () => this.convertDateToEpoch(false));
-                dtEpIn.addEventListener('change', () => this.convertDateToEpoch(false));
-            }
-        }
+        if (this.isInitialized) return;
+        this.markInitialized();
 
         this.updateKeypadScreen();
-        this.calculateDuration(false);
-        this.calculateMath(false);
         this.startEpochTicker();
     }
 
@@ -128,7 +100,6 @@ export class TimeCalculator extends BaseCalculator {
             }
         }
         this.updateKeypadScreen();
-        this.calculateKeypad(false);
     }
 
     inputUnit(unit) {
@@ -145,7 +116,6 @@ export class TimeCalculator extends BaseCalculator {
         this.keypadExpr += num + unit + ' ';
         this.keypadBuffer = '';
         this.updateKeypadScreen();
-        this.calculateKeypad(false);
     }
 
     clearKeypad() {
@@ -155,7 +125,14 @@ export class TimeCalculator extends BaseCalculator {
         this.keypadLastSeconds = 0;
         this.isCalculated = false;
         this.lastIsRatio = false;
-        this.updateKeypadScreen();
+        const exprEl = document.getElementById('timeKeypadExpression');
+        const resWrap = document.getElementById('timeKeypadResultWrap');
+        const resEl = document.getElementById('timeKeypadResult');
+        const bdEl = document.getElementById('timeKeypadBreakdown');
+        if (exprEl) exprEl.textContent = '';
+        if (resWrap) resWrap.style.display = 'none';
+        if (resEl) resEl.textContent = '';
+        if (bdEl) bdEl.textContent = 'Enter duration and press = to calculate';
     }
 
     backspaceKeypad() {
@@ -181,20 +158,19 @@ export class TimeCalculator extends BaseCalculator {
             }
         }
         this.updateKeypadScreen();
-        this.calculateKeypad(false);
     }
 
     updateKeypadScreen() {
         const exprEl = document.getElementById('timeKeypadExpression');
-        const resEl = document.getElementById('timeKeypadResult');
+        const resWrap = document.getElementById('timeKeypadResultWrap');
         const bdEl = document.getElementById('timeKeypadBreakdown');
-        const fullDisplay = (this.keypadExpr + this.keypadBuffer).trim();
-        if (exprEl) exprEl.textContent = fullDisplay;
-        if (!fullDisplay) {
-            this.keypadLastSeconds = 0;
-            this.lastIsRatio = false;
-            if (resEl) resEl.textContent = '--';
-            if (bdEl) bdEl.innerHTML = '<span>-- Hours</span> • <span>-- Minutes</span> • <span>-- Seconds</span>';
+        if (exprEl) {
+            const fullDisplay = (this.keypadExpr + this.keypadBuffer).trim();
+            exprEl.textContent = fullDisplay;
+        }
+        if (!this.isCalculated) {
+            if (resWrap) resWrap.style.display = 'none';
+            if (bdEl) bdEl.textContent = 'Enter duration and press = to calculate';
         }
     }
 
@@ -233,7 +209,10 @@ export class TimeCalculator extends BaseCalculator {
 
     calculateKeypad(isFinal = true) {
         const rawExpr = (this.keypadExpr + this.keypadBuffer).trim();
-        if (!rawExpr || rawExpr === '0') return;
+        if (!rawExpr) {
+            if (isFinal) showToast('Please enter a time expression');
+            return;
+        }
 
         try {
             let s = rawExpr;
@@ -301,8 +280,10 @@ export class TimeCalculator extends BaseCalculator {
                     formatted = this.formatSeconds(evaluatedSec, this.keypadFormatMode);
                 }
                 
+                const resWrap = document.getElementById('timeKeypadResultWrap');
                 const resEl = document.getElementById('timeKeypadResult');
                 const bdEl = document.getElementById('timeKeypadBreakdown');
+                if (resWrap) resWrap.style.display = 'flex';
                 if (resEl) resEl.textContent = formatted;
 
                 if (bdEl) {
@@ -324,7 +305,9 @@ export class TimeCalculator extends BaseCalculator {
             }
         } catch (e) {
             if (isFinal) {
+                const resWrap = document.getElementById('timeKeypadResultWrap');
                 const resEl = document.getElementById('timeKeypadResult');
+                if (resWrap) resWrap.style.display = 'flex';
                 if (resEl) resEl.textContent = 'Invalid Time';
             }
         }
@@ -341,42 +324,37 @@ export class TimeCalculator extends BaseCalculator {
         const badge = document.getElementById('timeFormatModeBadge');
         if (badge) badge.textContent = labels[this.keypadFormatMode];
 
-        const hasActiveExpr = Boolean((this.keypadExpr + this.keypadBuffer).trim() || this.isCalculated);
-        if (!hasActiveExpr) return;
-
-        const formatted = this.formatSeconds(this.keypadLastSeconds, this.keypadFormatMode);
-        const resEl = document.getElementById('timeKeypadResult');
-        if (resEl) resEl.textContent = formatted;
+        if (this.isCalculated) {
+            const formatted = this.formatSeconds(this.keypadLastSeconds, this.keypadFormatMode);
+            const resEl = document.getElementById('timeKeypadResult');
+            if (resEl) resEl.textContent = formatted;
+        }
     }
 
     copyKeypadResult() {
+        if (!this.isCalculated) {
+            showToast('Press = first to calculate result');
+            return;
+        }
         const resEl = document.getElementById('timeKeypadResult');
         if (resEl) this.copyText(resEl.textContent);
     }
 
-    calculateDuration(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    calculateDuration() {
         const sEl = document.getElementById('timeStart');
         const eEl = document.getElementById('timeEnd');
         const bEl = document.getElementById('timeBreak');
         if (!sEl || !eEl) return;
-
-        const primEl = document.getElementById('timeDurationPrimary');
-        const decEl = document.getElementById('timeDurationDecimal');
-        const minEl = document.getElementById('timeDurationMinutes');
-        const secEl = document.getElementById('timeDurationSeconds');
 
         const startVal = sEl.value;
         const endVal = eEl.value;
         const breakMins = parseInt(bEl ? bEl.value : '0', 10) || 0;
 
         if (!startVal || !endVal) {
-            if (primEl) primEl.textContent = '--';
-            if (decEl) decEl.textContent = '--';
-            if (minEl) minEl.textContent = '--';
-            if (secEl) secEl.textContent = '--';
+            showToast('Please select Start Time and End Time');
             return;
         }
+        this.playFeedback(600);
 
         const [sH, sM, sS = 0] = startVal.split(':').map(Number);
         const [eH, eM, eS = 0] = endVal.split(':').map(Number);
@@ -397,14 +375,18 @@ export class TimeCalculator extends BaseCalculator {
         const decimalHrs = (netSec / 3600).toFixed(2);
         const totalMins = Math.floor(netSec / 60);
 
+        const primEl = document.getElementById('timeDurationPrimary');
+        const decEl = document.getElementById('timeDurationDecimal');
+        const minEl = document.getElementById('timeDurationMinutes');
+        const secEl = document.getElementById('timeDurationSeconds');
+
         if (primEl) primEl.textContent = `${h}h ${m}m ${String(s).padStart(2, '0')}s`;
         if (decEl) decEl.textContent = `${decimalHrs} hrs`;
         if (minEl) minEl.textContent = `${totalMins.toLocaleString()} mins`;
         if (secEl) secEl.textContent = `${netSec.toLocaleString()} sec`;
     }
 
-    calculateMath(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    calculateMath() {
         const h1El = document.getElementById('t1Hours');
         const m1El = document.getElementById('t1Mins');
         const s1El = document.getElementById('t1Secs');
@@ -414,17 +396,12 @@ export class TimeCalculator extends BaseCalculator {
         const opEl = document.getElementById('timeMathOp');
         if (!h1El || !h2El || !opEl) return;
 
-        const resEl = document.getElementById('timeMathResult');
-        const sResEl = document.getElementById('timeMathSecs');
-        const mResEl = document.getElementById('timeMathMins');
-
-        const anyFilled = [h1El, m1El, s1El, h2El, m2El, s2El].some(el => el?.value?.trim() !== '');
-        if (!anyFilled) {
-            if (resEl) resEl.textContent = '--';
-            if (sResEl) sResEl.textContent = '--';
-            if (mResEl) mResEl.textContent = '--';
+        const allEmpty = [h1El, m1El, s1El, h2El, m2El, s2El].every(el => !el || el.value.trim() === '');
+        if (allEmpty) {
+            showToast('Please enter time values to calculate');
             return;
         }
+        this.playFeedback(600);
 
         const t1H = parseInt(h1El.value, 10) || 0;
         const t1M = parseInt(m1El?.value, 10) || 0;
@@ -446,6 +423,9 @@ export class TimeCalculator extends BaseCalculator {
         const s = resSec % 60;
 
         const prefix = isNegative ? '− ' : '';
+        const resEl = document.getElementById('timeMathResult');
+        const sResEl = document.getElementById('timeMathSecs');
+        const mResEl = document.getElementById('timeMathMins');
 
         if (resEl) resEl.textContent = `${prefix}${h}h ${m}m ${String(s).padStart(2, '0')}s`;
         if (sResEl) sResEl.textContent = `${prefix}${resSec.toLocaleString()} s`;
@@ -570,23 +550,16 @@ export class TimeCalculator extends BaseCalculator {
         }
     }
 
-    convertEpochToDate(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    convertEpochToDate() {
+        this.playFeedback(600);
         const inp = document.getElementById('epochInput');
         if (!inp) return;
-        const primEl = document.getElementById('epochResultPrimary');
-        const secEl = document.getElementById('epochResultSecondary');
-        const raw = inp.value.trim();
-        if (!raw) {
-            if (primEl) primEl.textContent = '--';
-            if (secEl) secEl.textContent = 'Select a conversion above';
-            return;
-        }
-        const ep = parseInt(raw, 10);
+        const ep = parseInt(inp.value, 10);
         if (isNaN(ep)) return;
 
         const d = new Date(ep * 1000);
-        if (isNaN(d.getTime())) return;
+        const primEl = document.getElementById('epochResultPrimary');
+        const secEl = document.getElementById('epochResultSecondary');
         if (primEl) primEl.textContent = d.toLocaleString();
         if (secEl) {
             secEl.innerHTML = `
@@ -596,21 +569,16 @@ export class TimeCalculator extends BaseCalculator {
         }
     }
 
-    convertDateToEpoch(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    convertDateToEpoch() {
+        this.playFeedback(600);
         const dtInp = document.getElementById('dateToEpochInput');
-        if (!dtInp) return;
-        const primEl = document.getElementById('epochResultPrimary');
-        const secEl = document.getElementById('epochResultSecondary');
-        if (!dtInp.value) {
-            if (primEl) primEl.textContent = '--';
-            if (secEl) secEl.textContent = 'Select a conversion above';
-            return;
-        }
+        if (!dtInp || !dtInp.value) return;
 
         const d = new Date(dtInp.value);
         if (isNaN(d.getTime())) return;
         const epochSec = Math.floor(d.getTime() / 1000);
+        const primEl = document.getElementById('epochResultPrimary');
+        const secEl = document.getElementById('epochResultSecondary');
         if (primEl) primEl.textContent = `${epochSec} Epoch`;
         if (secEl) secEl.textContent = `${d.toUTCString()} (Local: ${d.toLocaleString()})`;
     }

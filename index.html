@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7.0.9">
+    <link rel="stylesheet" href="assets/css/style.css?v=7.1.0">
     <script>
         // Capture PWA install prompt early before module scripts finish loading
         window._deferredInstallPrompt = null;
@@ -248,7 +248,7 @@
                             <div class="memory-indicator" id="stdMemoryIndicator"></div>
                             <div class="expression-line" id="stdExpression"></div>
                             <div class="result-line-wrapper">
-                                <input type="text" class="result-display" id="stdDisplay" value="" placeholder="0" readonly>
+                                <input type="text" class="result-display" id="stdDisplay" value="0" readonly>
                                 <span class="blinking-cursor" id="stdCursor">|</span>
                                 <button class="copy-btn" id="stdCopyBtn" title="Copy result" aria-label="Copy result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -257,7 +257,6 @@
                                     </svg>
                                 </button>
                             </div>
-                            <div class="live-preview-line" id="stdLivePreview" aria-live="polite"></div>
                         </div>
 
                         <!-- Utility Quick Bar (History, Unit Converter, Scientific, Backspace) -->
@@ -335,7 +334,7 @@
                             </div>
                             <div class="expression-line" id="sciExpression"></div>
                             <div class="result-line-wrapper">
-                                <input type="text" class="result-display" id="sciDisplay" value="" placeholder="0" readonly>
+                                <input type="text" class="result-display" id="sciDisplay" value="0" readonly>
                                 <button class="copy-btn" id="sciCopyBtn" title="Copy result" aria-label="Copy result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -343,7 +342,6 @@
                                     </svg>
                                 </button>
                             </div>
-                            <div class="live-preview-line" id="sciLivePreview" aria-live="polite"></div>
                         </div>
 
                         <!-- Scientific Memory Bar -->
@@ -429,7 +427,7 @@
                                 </div>
                                 <div class="function-input-group">
                                     <span class="func-prefix">y₂ =</span>
-                                    <input type="text" id="graphFuncInput2" class="func-input" placeholder="Optional: cos(x), 2*x">
+                                    <input type="text" id="graphFuncInput2" class="func-input" placeholder="Optional 2nd function (e.g. cos(x))">
                                     <span class="color-dot color-2"></span>
                                 </div>
                                 <button class="btn-primary full-width" onclick="CalVerse.plotGraph()">Plot Functions</button>
@@ -508,6 +506,8 @@
                             </div>
                         </div>
 
+                        <button class="btn-primary full-width" style="margin-top: 16px;" onclick="CalVerse.calculateEMI()">Calculate EMI</button>
+
                         <div class="fin-results-grid">
                             <div class="fin-result-box highlight">
                                 <span class="res-title">Monthly EMI</span>
@@ -570,6 +570,8 @@
                             </div>
                         </div>
 
+                        <button class="btn-primary full-width" style="margin-top: 16px;" onclick="CalVerse.calculateCompound()">Calculate Compound Growth</button>
+
                         <div class="fin-results-grid">
                             <div class="fin-result-box highlight">
                                 <span class="res-title">Future Value</span>
@@ -601,8 +603,8 @@
                         <div class="converter-grid currency-conv-grid">
                             <div class="convert-box">
                                 <label for="currencyValFrom">From Amount</label>
-                                <input type="number" id="currencyValFrom" class="convert-input" placeholder="e.g. 1" min="0" step="any" oninput="CalVerse.convertCurrency('from')">
-                                <select id="currencyUnitFrom" class="unit-dropdown" onchange="CalVerse.convertCurrency('from')">
+                                <input type="number" id="currencyValFrom" class="convert-input" placeholder="e.g. 1" min="0" step="any">
+                                <select id="currencyUnitFrom" class="unit-dropdown">
                                     <option value="USD" selected>🇺🇸 USD - US Dollar</option>
                                     <option value="INR">🇮🇳 INR - Indian Rupee</option>
                                     <option value="EUR">🇪🇺 EUR - Euro</option>
@@ -630,8 +632,8 @@
 
                             <div class="convert-box">
                                 <label for="currencyValTo">Converted Amount</label>
-                                <input type="number" id="currencyValTo" class="convert-input" placeholder="Converted amount" min="0" step="any" oninput="CalVerse.convertCurrency('to')">
-                                <select id="currencyUnitTo" class="unit-dropdown" onchange="CalVerse.convertCurrency('from')">
+                                <input type="number" id="currencyValTo" class="convert-input" placeholder="Converted amount" min="0" step="any">
+                                <select id="currencyUnitTo" class="unit-dropdown">
                                     <option value="USD">🇺🇸 USD - US Dollar</option>
                                     <option value="INR" selected>🇮🇳 INR - Indian Rupee</option>
                                     <option value="EUR">🇪🇺 EUR - Euro</option>
@@ -656,7 +658,9 @@
                             </div>
                         </div>
 
-                        <div class="conversion-formula" id="currencyFormula">1 USD = 83.50 INR</div>
+                        <button class="btn-primary full-width" style="margin-bottom: 16px;" onclick="CalVerse.convertCurrency()">Convert Currency</button>
+
+                        <div class="conversion-formula" id="currencyFormula">Enter amount and click Convert Currency</div>
 
                         <!-- Popular Live Pairs Quick Matrix -->
                         <div class="popular-pairs-section">
@@ -685,7 +689,7 @@
                             <!-- Left Box -->
                             <div class="convert-box">
                                 <label for="convertValFrom">From</label>
-                                <input type="number" id="convertValFrom" class="convert-input" placeholder="Enter value">
+                                <input type="number" id="convertValFrom" class="convert-input" placeholder="Enter value" step="any">
                                 <select id="convertUnitFrom" class="unit-dropdown"></select>
                             </div>
 
@@ -695,12 +699,14 @@
                             <!-- Right Box -->
                             <div class="convert-box">
                                 <label for="convertValTo">To</label>
-                                <input type="number" id="convertValTo" class="convert-input" placeholder="Converted value">
+                                <input type="number" id="convertValTo" class="convert-input" placeholder="Converted value" step="any">
                                 <select id="convertUnitTo" class="unit-dropdown"></select>
                             </div>
                         </div>
 
-                        <div class="conversion-formula" id="conversionFormula">Enter a value above to convert</div>
+                        <button class="btn-primary full-width" style="margin-bottom: 16px;" onclick="CalVerse.convertUnits()">Convert Units</button>
+
+                        <div class="conversion-formula" id="conversionFormula">Enter value and click Convert Units</div>
 
                         <div class="common-conversions" id="commonConversionsList">
                             <!-- Quick cards dynamically generated -->
@@ -713,7 +719,6 @@
                     <div class="calc-card programmer-card">
                         <!-- Radix Display Rows -->
                         <div class="radix-board">
-                            <div class="prog-live-preview" id="progLivePreview" aria-live="polite"></div>
                             <div class="radix-row active" data-radix="HEX" onclick="CalVerse.setRadix('HEX')">
                                 <span class="radix-tag">HEX</span>
                                 <span class="radix-val" id="progHex">0</span>
@@ -835,14 +840,14 @@
                             <div class="bmi-gauge-card">
                                 <span class="gauge-label">Body Mass Index (BMI)</span>
                                 <div class="bmi-number" id="bmiValue">--</div>
-                                <div class="bmi-badge" id="bmiCategory">Enter height &amp; weight</div>
+                                <div class="bmi-badge" id="bmiCategory">Enter details to calculate</div>
                                 
                                 <div class="bmi-meter">
                                     <div class="bmi-zone zone-under">Under</div>
                                     <div class="bmi-zone zone-normal">Normal</div>
                                     <div class="bmi-zone zone-over">Overweight</div>
                                     <div class="bmi-zone zone-obese">Obese</div>
-                                    <div class="bmi-pointer" id="bmiPointer" style="left: 50%; opacity: 0;"></div>
+                                    <div class="bmi-pointer" id="bmiPointer" style="left: 0%; display: none;"></div>
                                 </div>
                             </div>
 
@@ -888,7 +893,7 @@
 
                         <div class="date-result-box" id="dateDiffResult">
                             <div class="primary-duration" id="diffPrimary">--</div>
-                            <div class="secondary-breakdown" id="diffBreakdown">Select two dates to compare duration</div>
+                            <div class="secondary-breakdown" id="diffBreakdown">Select two dates and click Calculate Difference</div>
                         </div>
                     </div>
 
@@ -907,8 +912,8 @@
                         <button class="btn-primary full-width" onclick="CalVerse.calculateAge()">Calculate Exact Age</button>
 
                         <div class="date-result-box" id="ageResult">
-                            <div class="primary-duration" id="agePrimary">-- Years, -- Months, -- Days</div>
-                            <div class="secondary-breakdown" id="ageBreakdown">Enter your birthdate to compute exact age details</div>
+                            <div class="primary-duration" id="agePrimary">--</div>
+                            <div class="secondary-breakdown" id="ageBreakdown">Enter birthdate and click Calculate Exact Age</div>
                         </div>
                     </div>
 
@@ -957,9 +962,9 @@
                                 <span class="format-badge" id="timeFormatModeBadge" onclick="CalVerse.toggleTimeResultFormat()">Format: H:M:S</span>
                             </div>
                             <div class="time-expression-display" id="timeKeypadExpression" data-placeholder="e.g. 2hour 35min + 3hour 45min"></div>
-                            <div class="time-result-display-wrapper">
+                            <div class="time-result-display-wrapper" id="timeKeypadResultWrap" style="display: none;">
                                 <span class="time-equals-symbol">=</span>
-                                <span class="time-result-val" id="timeKeypadResult">--</span>
+                                <span class="time-result-val" id="timeKeypadResult"></span>
                                 <button class="copy-btn" onclick="CalVerse.copyTimeKeypadResult()" title="Copy time result" aria-label="Copy time result">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -968,7 +973,7 @@
                                 </button>
                             </div>
                             <div class="time-unit-breakdown" id="timeKeypadBreakdown">
-                                <span>-- Hours</span> • <span>-- Minutes</span> • <span>-- Seconds</span>
+                                Enter duration and press = to calculate
                             </div>
                         </div>
 
@@ -1171,11 +1176,11 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="discOriginalPrice" id="discOriginalPriceLabel">Original Price (₹)</label>
-                                <input type="number" id="discOriginalPrice" placeholder="e.g. 100.00" min="0" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discOriginalPrice" placeholder="e.g. 100.00" min="0" step="any">
                             </div>
                             <div class="input-card">
                                 <label for="discPercent">Discount (%)</label>
-                                <input type="number" id="discPercent" placeholder="e.g. 20" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discPercent" placeholder="e.g. 20" min="0" max="100" step="any">
                                 <div class="quick-chip-row">
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(10)">10%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setDiscountPct(15)">15%</button>
@@ -1187,20 +1192,22 @@
                             </div>
                             <div class="input-card">
                                 <label for="discCoupon">Extra Coupon Discount (%) <span class="badge-optional">Optional</span></label>
-                                <input type="number" id="discCoupon" placeholder="e.g. 0" min="0" max="100" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discCoupon" placeholder="e.g. 0" min="0" max="100" step="any">
                             </div>
                             <div class="input-card">
                                 <label for="discTax">Sales Tax (%) <span class="badge-optional">Optional</span></label>
-                                <input type="number" id="discTax" placeholder="e.g. 0" min="0" step="any" oninput="CalVerse.calculateDiscount()">
+                                <input type="number" id="discTax" placeholder="e.g. 0" min="0" step="any">
                             </div>
                         </div>
+
+                        <button class="btn-primary full-width" style="margin-top: 14px; margin-bottom: 16px;" onclick="CalVerse.calculateDiscount()">Calculate Discount &amp; Price</button>
 
                         <!-- Discount Result Summary Card -->
                         <div class="discount-result-card" id="discountResultCard">
                             <div class="result-hero-box">
                                 <span class="hero-label">Final Price to Pay</span>
                                 <div class="hero-val" id="discFinalPrice">--</div>
-                                <div class="savings-tag" id="discSavingsTag">Enter price above</div>
+                                <div class="savings-tag" id="discSavingsTag">Enter values and click Calculate</div>
                             </div>
                             <div class="receipt-breakdown-grid">
                                 <div class="breakdown-item">
@@ -1213,11 +1220,11 @@
                                 </div>
                                 <div class="breakdown-item" id="discCouponRow" style="display: none;">
                                     <span>Extra Coupon</span>
-                                    <strong class="text-green" id="discCouponShow">-₹0.00</strong>
+                                    <strong class="text-green" id="discCouponShow">--</strong>
                                 </div>
                                 <div class="breakdown-item" id="discTaxRow" style="display: none;">
                                     <span>Sales Tax</span>
-                                    <strong class="text-amber" id="discTaxShow">+₹0.00</strong>
+                                    <strong class="text-amber" id="discTaxShow">--</strong>
                                 </div>
                             </div>
                         </div>
@@ -1228,11 +1235,11 @@
                         <div class="form-grid">
                             <div class="input-card">
                                 <label for="tipBillAmount" id="tipBillAmountLabel">Bill Amount (₹)</label>
-                                <input type="number" id="tipBillAmount" placeholder="e.g. 85.00" min="0" step="any" oninput="CalVerse.calculateTip()">
+                                <input type="number" id="tipBillAmount" placeholder="e.g. 85.00" min="0" step="any">
                             </div>
                             <div class="input-card">
                                 <label for="tipPercent">Tip Percentage (%)</label>
-                                <input type="number" id="tipPercent" placeholder="e.g. 15" min="0" step="any" oninput="CalVerse.calculateTip()">
+                                <input type="number" id="tipPercent" placeholder="e.g. 15" min="0" step="any">
                                 <div class="quick-chip-row">
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(0)">0%</button>
                                     <button class="quick-pct-chip" onclick="CalVerse.setTipPct(10)">10%</button>
@@ -1246,11 +1253,13 @@
                                 <label for="tipPeopleCount">Number of People to Split</label>
                                 <div class="stepper-wrap">
                                     <button class="stepper-btn" onclick="CalVerse.stepTipPeople(-1)" aria-label="Decrease people count">−</button>
-                                    <input type="number" id="tipPeopleCount" placeholder="e.g. 2" min="1" max="100" oninput="CalVerse.calculateTip()">
+                                    <input type="number" id="tipPeopleCount" placeholder="e.g. 2" min="1" max="100">
                                     <button class="stepper-btn" onclick="CalVerse.stepTipPeople(1)" aria-label="Increase people count">+</button>
                                 </div>
                             </div>
                         </div>
+
+                        <button class="btn-primary full-width" style="margin-top: 14px; margin-bottom: 16px;" onclick="CalVerse.calculateTip()">Calculate Tip &amp; Split</button>
 
                         <!-- Tip & Split Receipt Preview -->
                         <div class="tip-receipt-card" id="tipReceiptCard">
@@ -1314,25 +1323,27 @@
                         <div class="coeff-inputs-row">
                             <div class="coeff-item">
                                 <label>a <span class="coeff-hint">(x² coefficient)</span></label>
-                                <input type="number" id="quadA" placeholder="1" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadA" placeholder="1" step="any">
                             </div>
                             <div class="coeff-separator">×² +</div>
                             <div class="coeff-item">
                                 <label>b <span class="coeff-hint">(x coefficient)</span></label>
-                                <input type="number" id="quadB" placeholder="-5" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadB" placeholder="-5" step="any">
                             </div>
                             <div class="coeff-separator">× +</div>
                             <div class="coeff-item">
                                 <label>c <span class="coeff-hint">(constant)</span></label>
-                                <input type="number" id="quadC" placeholder="6" step="any" oninput="CalVerse.solveQuadratic()">
+                                <input type="number" id="quadC" placeholder="6" step="any">
                             </div>
                             <div class="coeff-separator">= 0</div>
                         </div>
 
+                        <button class="btn-primary full-width" style="margin-bottom: 16px;" onclick="CalVerse.solveQuadratic()">Solve Quadratic Equation</button>
+
                         <!-- Live Equation Preview -->
                         <div class="live-equation-display" id="quadLiveEquation">
                             <span class="live-eq-label">Your Equation:</span>
-                            <span class="live-eq-text" id="quadLiveEqText">?x² + ?x + ? = 0</span>
+                            <span class="live-eq-text" id="quadLiveEqText">ax² + bx + c = 0</span>
                         </div>
 
                         <!-- Roots Result -->
@@ -1350,13 +1361,13 @@
                             <div class="steps-box" id="quadStepsBox">
                                 <h5>📝 Step-by-Step Solution:</h5>
                                 <div class="step-line" id="quadStepDisc">
-                                    <span class="step-num">1.</span> Enter coefficients a, b, and c above to compute discriminant Δ
+                                    <span class="step-num">1.</span> Enter coefficients a, b, c and click Solve
                                 </div>
                                 <div class="step-line" id="quadStepFormula">
-                                    <span class="step-num">2.</span> Quadratic Formula: x = (−b ± √Δ) / 2a
+                                    <span class="step-num">2.</span> --
                                 </div>
                                 <div class="step-line" id="quadStepVertex">
-                                    <span class="step-num">3.</span> Vertex: (h, k) = (−−, −−)
+                                    <span class="step-num">3.</span> --
                                 </div>
                             </div>
                         </div>
@@ -1371,21 +1382,23 @@
                         <div class="system-inputs-grid">
                             <div class="system-row">
                                 <span class="eq-tag">Eq 1:</span>
-                                <input type="number" id="linA1" placeholder="2" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linA1" placeholder="2" step="any">
                                 <span class="system-var">x +</span>
-                                <input type="number" id="linB1" placeholder="3" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linB1" placeholder="3" step="any">
                                 <span class="system-var">y =</span>
-                                <input type="number" id="linC1" placeholder="13" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linC1" placeholder="13" step="any">
                             </div>
                             <div class="system-row">
                                 <span class="eq-tag">Eq 2:</span>
-                                <input type="number" id="linA2" placeholder="1" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linA2" placeholder="1" step="any">
                                 <span class="system-var">x +</span>
-                                <input type="number" id="linB2" placeholder="-2" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linB2" placeholder="-2" step="any">
                                 <span class="system-var">y =</span>
-                                <input type="number" id="linC2" placeholder="-4" step="any" oninput="CalVerse.solveLinearSystem()">
+                                <input type="number" id="linC2" placeholder="-4" step="any">
                             </div>
                         </div>
+
+                        <button class="btn-primary full-width" style="margin-bottom: 16px;" onclick="CalVerse.solveLinearSystem()">Solve Linear System</button>
 
                         <div class="solution-card" id="linearSolutionCard">
                             <div class="roots-highlight">
@@ -1401,13 +1414,13 @@
                             <div class="steps-box" id="linStepsBox">
                                 <h5>📝 Cramer's Rule Solution:</h5>
                                 <div class="step-line" id="linStepD">
-                                    <span class="step-num">D</span> Enter all 6 coefficients above to solve automatically
+                                    <span class="step-num">D</span> Enter equations 1 &amp; 2 and click Solve
                                 </div>
                                 <div class="step-line" id="linStepDx">
-                                    <span class="step-num">Dₓ</span> = (c₁·b₂ − c₂·b₁)
+                                    <span class="step-num">Dₓ</span> --
                                 </div>
                                 <div class="step-line" id="linStepDy">
-                                    <span class="step-num">Dᵧ</span> = (a₁·c₂ − a₂·c₁)
+                                    <span class="step-num">Dᵧ</span> --
                                 </div>
                             </div>
                         </div>
@@ -1419,14 +1432,14 @@
                             <!-- Fraction 1 -->
                             <div class="fraction-input-box">
                                 <span class="frac-tag">Fraction 1</span>
-                                <input type="number" id="fracNum1" placeholder="3" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracNum1" placeholder="3">
                                 <div class="frac-bar"></div>
-                                <input type="number" id="fracDen1" placeholder="4" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracDen1" placeholder="4">
                             </div>
 
                             <!-- Operator Selector -->
                             <div class="fraction-op-box">
-                                <select id="fracOperator" onchange="CalVerse.calculateFraction()">
+                                <select id="fracOperator">
                                     <option value="+">+</option>
                                     <option value="-">−</option>
                                     <option value="*">×</option>
@@ -1437,11 +1450,13 @@
                             <!-- Fraction 2 -->
                             <div class="fraction-input-box">
                                 <span class="frac-tag">Fraction 2</span>
-                                <input type="number" id="fracNum2" placeholder="2" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracNum2" placeholder="2">
                                 <div class="frac-bar"></div>
-                                <input type="number" id="fracDen2" placeholder="3" oninput="CalVerse.calculateFraction()">
+                                <input type="number" id="fracDen2" placeholder="3">
                             </div>
                         </div>
+
+                        <button class="btn-primary full-width" style="margin-bottom: 16px;" onclick="CalVerse.calculateFraction()">Calculate Fraction</button>
 
                         <div class="solution-card" id="fracSolutionCard">
                             <div class="roots-highlight">
@@ -1460,8 +1475,8 @@
                             </div>
                             <div class="steps-box" id="fracStepsBox">
                                 <h5>📝 Step-by-Step Simplification:</h5>
-                                <div class="step-line" id="fracStep1">Enter numerators and denominators above to simplify</div>
-                                <div class="step-line" id="fracStep2"></div>
+                                <div class="step-line" id="fracStep1">Enter two fractions and click Calculate</div>
+                                <div class="step-line" id="fracStep2">--</div>
                             </div>
                         </div>
                     </div>
@@ -1472,7 +1487,7 @@
                     <div class="stats-card">
                         <div class="stats-input-section">
                             <label for="statsDataInput">Dataset Values (Separated by commas, spaces, or lines)</label>
-                            <textarea id="statsDataInput" rows="3" placeholder="e.g. 12, 45, 67, 23, 89, 45, 90, 34, 56, 78" oninput="CalVerse.calculateStats()"></textarea>
+                            <textarea id="statsDataInput" rows="3" placeholder="e.g. 12, 45, 67, 23, 89, 45, 90, 34, 56, 78"></textarea>
                             
                             <div class="stats-presets-row">
                                 <span class="preset-label">Quick Presets:</span>
@@ -1482,6 +1497,8 @@
                                 <button class="preset-chip" onclick="CalVerse.loadStatsPreset('random')">🎲 Random 10</button>
                                 <button class="preset-chip clear" onclick="CalVerse.clearStatsData()">Clear</button>
                             </div>
+
+                            <button class="btn-primary full-width" style="margin-top: 8px;" onclick="CalVerse.calculateStats()">Calculate Statistics</button>
                         </div>
 
                         <!-- Statistics Metrics Grid -->
@@ -1881,6 +1898,6 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast">Copied to clipboard!</div>
 
-    <script type="module" src="src/main.js?v=7.0.9"></script>
+    <script type="module" src="src/main.js?v=7.1.0"></script>
 </body>
 </html>

@@ -18,17 +18,19 @@
 import { BaseCalculator } from './base.js';
 import { CONVERTER_UNITS } from '../core/constants.js';
 import { SoundFx } from '../core/sound.js';
-import { getFloatVal } from '../core/dom.js';
+import { showToast } from '../core/dom.js';
 
 export class UnitConverter extends BaseCalculator {
     constructor(id = 'converter') {
         super(id);
         this.currentCategory = 'length';
         this.units = CONVERTER_UNITS;
+        this.lastSource = 'from';
+        this.hasConverted = false;
     }
 
     /**
-     * Initializes UI event listeners for categories, input synchronization, and unit swapping.
+     * Initializes UI event listeners for categories and unit swapping without auto-converting.
      */
     init() {
         if (this.isInitialized) return;
@@ -40,16 +42,20 @@ export class UnitConverter extends BaseCalculator {
                 catBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 this.currentCategory = btn.dataset.cat;
+                this.hasConverted = false;
                 this.populateUnits();
-                this.convert('from');
+                const fromIn = document.getElementById('convertValFrom');
+                const toIn = document.getElementById('convertValTo');
+                const formEl = document.getElementById('conversionFormula');
+                if (fromIn) fromIn.value = '';
+                if (toIn) toIn.value = '';
+                if (formEl) formEl.textContent = 'Enter value and click Convert Units';
             });
         });
 
-        // Live bidirectional typing listeners
-        document.getElementById('convertValFrom')?.addEventListener('input', () => this.convert('from'));
-        document.getElementById('convertValTo')?.addEventListener('input', () => this.convert('to'));
-        document.getElementById('convertUnitFrom')?.addEventListener('change', () => this.convert('from'));
-        document.getElementById('convertUnitTo')?.addEventListener('change', () => this.convert('from'));
+        // Track last edited box without live auto-conversion
+        document.getElementById('convertValFrom')?.addEventListener('input', () => { this.lastSource = 'from'; });
+        document.getElementById('convertValTo')?.addEventListener('input', () => { this.lastSource = 'to'; });
 
         // Swap units button
         document.getElementById('swapUnitsBtn')?.addEventListener('click', () => {
@@ -60,13 +66,14 @@ export class UnitConverter extends BaseCalculator {
                 const temp = fromUnit.value;
                 fromUnit.value = toUnit.value;
                 toUnit.value = temp;
-                this.convert('from');
+                if (this.hasConverted) {
+                    this.convert(this.lastSource);
+                }
             }
         });
 
-        // Initial setup
+        // Initial setup (units populated cleanly without pre-converting)
         this.populateUnits();
-        this.convert('from');
     }
 
     /**
@@ -90,38 +97,46 @@ export class UnitConverter extends BaseCalculator {
      * Executes bidirectional unit conversion.
      * @param {'from'|'to'} source - Identifies which input field triggered conversion.
      */
-    convert(source) {
+    convert(source = this.lastSource) {
         const cat = this.currentCategory;
         const fromSelect = document.getElementById('convertUnitFrom');
         const toSelect = document.getElementById('convertUnitTo');
-        if (!fromSelect || !toSelect) return;
-
-        const fromUnit = fromSelect.value;
-        const toUnit = toSelect.value;
         const fromInput = document.getElementById('convertValFrom');
         const toInput = document.getElementById('convertValTo');
-        const formEl = document.getElementById('conversionFormula');
+        if (!fromSelect || !toSelect || !fromInput || !toInput) return;
 
-        const activeInput = source === 'from' ? fromInput : toInput;
-        const rawVal = activeInput?.value?.trim() || '';
-        if (rawVal === '') {
-            if (source === 'from' && toInput) toInput.value = '';
-            if (source === 'to' && fromInput) fromInput.value = '';
-            if (formEl) formEl.textContent = 'Enter a value above to convert';
+        let activeSource = source || 'from';
+        if (activeSource === 'from' && fromInput.value.trim() === '' && toInput.value.trim() !== '') {
+            activeSource = 'to';
+        } else if (activeSource === 'to' && toInput.value.trim() === '' && fromInput.value.trim() !== '') {
+            activeSource = 'from';
+        }
+
+        const rawStr = activeSource === 'from' ? fromInput.value.trim() : toInput.value.trim();
+        if (!rawStr) {
+            showToast('Please enter a value to convert');
+            return;
+        }
+        const val = parseFloat(rawStr);
+        if (isNaN(val)) {
+            showToast('Please enter a valid number');
             return;
         }
 
-        const val = parseFloat(rawVal);
-        if (isNaN(val)) return;
+        SoundFx.playClick(600);
+        this.hasConverted = true;
+
+        const fromUnit = fromSelect.value;
+        const toUnit = toSelect.value;
 
         // Temperature uses affine shift/scale formulas
         if (cat === 'temperature') {
-            if (source === 'from') {
+            if (activeSource === 'from') {
                 const res = this.convertTemp(val, fromUnit, toUnit);
-                if (toInput) toInput.value = parseFloat(res.toFixed(3));
+                toInput.value = parseFloat(res.toFixed(3));
             } else {
                 const res = this.convertTemp(val, toUnit, fromUnit);
-                if (fromInput) fromInput.value = parseFloat(res.toFixed(3));
+                fromInput.value = parseFloat(res.toFixed(3));
             }
         } else {
             // Standard SI linear multiplier conversion
@@ -129,20 +144,21 @@ export class UnitConverter extends BaseCalculator {
             const fromFactor = uMap[fromUnit] || 1;
             const toFactor = uMap[toUnit] || 1;
 
-            if (source === 'from') {
+            if (activeSource === 'from') {
                 const baseVal = val * fromFactor;
                 const res = baseVal / toFactor;
-                if (toInput) toInput.value = parseFloat(res.toFixed(6));
+                toInput.value = parseFloat(res.toFixed(6));
             } else {
                 const baseVal = val * toFactor;
                 const res = baseVal / fromFactor;
-                if (fromInput) fromInput.value = parseFloat(res.toFixed(6));
+                fromInput.value = parseFloat(res.toFixed(6));
             }
         }
 
         // Update formula summary label
-        const fromVal = fromInput?.value || '0';
-        const toVal = toInput?.value || '0';
+        const fromVal = fromInput.value || '0';
+        const toVal = toInput.value || '0';
+        const formEl = document.getElementById('conversionFormula');
         if (formEl) formEl.textContent = `${fromVal} ${fromUnit} = ${toVal} ${toUnit}`;
     }
 

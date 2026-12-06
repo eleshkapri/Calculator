@@ -39,7 +39,7 @@
 import { BaseCalculator } from './base.js';
 import { state } from '../core/state.js';
 import { SoundFx } from '../core/sound.js';
-import { copyToClipboard } from '../core/dom.js';
+import { copyToClipboard, showToast } from '../core/dom.js';
 
 export class StatisticsCalculator extends BaseCalculator {
     constructor(id = 'statistics') {
@@ -88,9 +88,21 @@ export class StatisticsCalculator extends BaseCalculator {
                     );
                 }
             });
+            this.lastData = null;
+            this.updateMetrics(null);
+            this.clearCanvas();
+        } else if (this.lastData) {
+            this.renderChart(
+                this.lastData.nums,
+                this.lastData.mean,
+                this.lastData.median,
+                this.lastData.q1,
+                this.lastData.q3,
+                this.lastData.min,
+                this.lastData.max,
+                this.lastData.iqr
+            );
         }
-
-        this.calculateStats();
     }
 
     setChartMode(mode) {
@@ -130,8 +142,11 @@ export class StatisticsCalculator extends BaseCalculator {
             this.lastData = null;
             this.updateMetrics(null);
             this.clearCanvas();
+            showToast('Please enter numeric values to analyze');
             return;
         }
+
+        SoundFx.playClick(600);
 
         const N = nums.length;
         const sum = nums.reduce((a, b) => a + b, 0);
@@ -694,13 +709,20 @@ export class StatisticsCalculator extends BaseCalculator {
             const r = Array.from({ length: 10 }, () => Math.floor(Math.random() * 90) + 10);
             input.value = r.join(', ');
         }
-        this.calculateStats();}
+        this.lastData = null;
+        this.updateMetrics(null);
+        this.clearCanvas();
+        showToast('Preset loaded — click Calculate Statistics');
+    }
 
     clearData() {
         SoundFx.playClick(450);
         const input = document.getElementById('statsDataInput');
         if (input) input.value = '';
-        this.calculateStats();}
+        this.lastData = null;
+        this.updateMetrics(null);
+        this.clearCanvas();
+    }
 
     copySummary() {
         const mean = document.getElementById('statMean')?.textContent || '';

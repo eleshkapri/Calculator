@@ -19,6 +19,7 @@
  */
 
 import { BaseCalculator } from './base.js';
+import { showToast } from '../core/dom.js';
 
 export class GraphingCalculator extends BaseCalculator {
     static #FORBIDDEN_KEYWORDS = Object.freeze([
@@ -45,6 +46,7 @@ export class GraphingCalculator extends BaseCalculator {
         this.startX = 0;
         this.startY = 0;
         this.dpr = 1;
+        this.plottedFns = ['', ''];
     }
 
     /**
@@ -125,11 +127,6 @@ export class GraphingCalculator extends BaseCalculator {
             const zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
             this.zoom(zoomFactor);
         }, { passive: false });
-
-        // Live plot as equations are typed
-        ['graphFuncInput1', 'graphFuncInput2'].forEach(id => {
-            document.getElementById(id)?.addEventListener('input', () => this.render());
-        });
 
         this.render();
     }
@@ -241,7 +238,26 @@ export class GraphingCalculator extends BaseCalculator {
     }
 
     /**
-     * Redraws Cartesian plane, axes, and function curves.
+     * Captures user function expressions and plots them on click.
+     */
+    plot() {
+        const fn1Str = (document.getElementById('graphFuncInput1')?.value || '').trim();
+        const fn2Str = (document.getElementById('graphFuncInput2')?.value || '').trim();
+
+        if (!fn1Str && !fn2Str) {
+            this.plottedFns = ['', ''];
+            this.render();
+            showToast('Please enter at least one function f(x) to plot');
+            return;
+        }
+
+        this.playFeedback(600);
+        this.plottedFns = [fn1Str, fn2Str];
+        this.render();
+    }
+
+    /**
+     * Redraws Cartesian plane, axes, and explicitly plotted function curves.
      */
     render() {
         if (!this.ctx || !this.canvas) return;
@@ -295,12 +311,10 @@ export class GraphingCalculator extends BaseCalculator {
         this.ctx.lineTo(this.originX, h);
         this.ctx.stroke();
 
-        // 3. Curves
-        const fn1Str = document.getElementById('graphFuncInput1')?.value;
-        const fn2Str = document.getElementById('graphFuncInput2')?.value;
-
-        this.plotCurve(fn1Str, '#3b82f6', w);
-        this.plotCurve(fn2Str, '#f43f5e', w);
+        // 3. Curves (only those explicitly plotted by user)
+        const [fn1Str, fn2Str] = this.plottedFns;
+        if (fn1Str) this.plotCurve(fn1Str, '#3b82f6', w);
+        if (fn2Str) this.plotCurve(fn2Str, '#f43f5e', w);
 
         this.ctx.restore();
     }

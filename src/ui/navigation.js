@@ -251,8 +251,8 @@ export function initNavigation() {
     // Quick Copy Display Buttons
     const stdCopy = document.getElementById('stdCopyBtn');
     const sciCopy = document.getElementById('sciCopyBtn');
-    if (stdCopy) stdCopy.addEventListener('click', () => copyToClipboard(document.getElementById('stdDisplay')?.value || '0'));
-    if (sciCopy) sciCopy.addEventListener('click', () => copyToClipboard(document.getElementById('sciDisplay')?.value || '0'));
+    if (stdCopy) stdCopy.addEventListener('click', () => copyToClipboard(document.getElementById('stdDisplay')?.value));
+    if (sciCopy) sciCopy.addEventListener('click', () => copyToClipboard(document.getElementById('sciDisplay')?.value));
 }
 
 /**
@@ -290,18 +290,17 @@ export function switchMode(mode) {
     if (calcContainer) calcContainer.scrollTop = 0;
     if (activeView) activeView.scrollTop = 0;
 
-    // Lazy initialization & refresh of engine calculations
+    // Lazy initialization of target engines without auto-computing results
     if (mode === 'graphing') {
         setTimeout(() => GraphEngine.init(), 50);
     } else if (mode === 'financial') {
-        FinancialEngine.calculateEMI();
-        FinancialEngine.calculateCompound();
+        FinancialEngine.init();
     } else if (mode === 'converter') {
         ConverterEngine.init();
     } else if (mode === 'programmer') {
         ProgrammerEngine.updateDisplay();
     } else if (mode === 'health') {
-        HealthEngine.calculate(false);
+        HealthEngine.init();
     } else if (mode === 'date') {
         DateEngine.init();
     } else if (mode === 'time') {

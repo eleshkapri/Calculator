@@ -18,6 +18,7 @@
  */
 
 import { BaseCalculator } from './base.js';
+import { showToast } from '../core/dom.js';
 
 export class DateCalculator extends BaseCalculator {
     constructor(id = 'date') {
@@ -25,40 +26,11 @@ export class DateCalculator extends BaseCalculator {
     }
 
     /**
-     * Initializes default dates and calculates initial results.
+     * Initializes date calculator cleanly without pre-filling dates or auto-calculating.
      */
     init() {
-        if (!this.isInitialized) {
-            this.markInitialized();
-
-            ['dateFrom', 'dateTo'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => this.calculateDiff(false));
-                    el.addEventListener('change', () => this.calculateDiff(false));
-                }
-            });
-
-            ['birthDate', 'asOfDate'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => this.calculateAge(false));
-                    el.addEventListener('change', () => this.calculateAge(false));
-                }
-            });
-
-            ['addsubDate', 'addsubOperation', 'addsubOp', 'addsubDays'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => this.calculateAddSub(false));
-                    el.addEventListener('change', () => this.calculateAddSub(false));
-                }
-            });
-        }
-
-        this.calculateDiff(false);
-        this.calculateAge(false);
-        this.calculateAddSub(false);
+        if (this.isInitialized) return;
+        this.markInitialized();
     }
 
     /**
@@ -79,26 +51,25 @@ export class DateCalculator extends BaseCalculator {
     /**
      * Computes difference in days, weeks, and hours between two calendar dates.
      */
-    calculateDiff(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    calculateDiff() {
         const dFromEl = document.getElementById('dateFrom');
         const dToEl = document.getElementById('dateTo');
         if (!dFromEl || !dToEl) return;
 
-        const primEl = document.getElementById('diffPrimary');
-        const breakEl = document.getElementById('diffBreakdown');
-
         const d1 = this.#parseDateUTC(dFromEl.value);
         const d2 = this.#parseDateUTC(dToEl.value);
         if (!d1 || !d2) {
-            if (primEl) primEl.textContent = '--';
-            if (breakEl) breakEl.textContent = 'Select two dates to compare duration';
+            showToast('Please select both Start Date and End Date');
             return;
         }
+        this.playFeedback(600);
 
         const diffDays = Math.round(Math.abs(d2.ms - d1.ms) / (1000 * 60 * 60 * 24));
         const diffWeeks = (diffDays / 7).toFixed(1);
         const diffHours = (diffDays * 24).toLocaleString();
+
+        const primEl = document.getElementById('diffPrimary');
+        const breakEl = document.getElementById('diffBreakdown');
 
         if (primEl) primEl.textContent = `${diffDays.toLocaleString()} Days`;
         if (breakEl) breakEl.textContent = `${diffWeeks} Weeks • ${diffHours} Hours`;
@@ -107,27 +78,27 @@ export class DateCalculator extends BaseCalculator {
     /**
      * Computes exact chronological age taking into account varying month lengths and leap years.
      */
-    calculateAge(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    calculateAge() {
         const birthEl = document.getElementById('birthDate');
         const asOfEl = document.getElementById('asOfDate');
         if (!birthEl || !asOfEl) return;
 
+        const birth = this.#parseDateUTC(birthEl.value);
         const agePrim = document.getElementById('agePrimary');
         const ageBreak = document.getElementById('ageBreakdown');
 
-        const birth = this.#parseDateUTC(birthEl.value);
         if (!birth) {
-            if (agePrim) agePrim.textContent = '-- Years, -- Months, -- Days';
-            if (ageBreak) ageBreak.textContent = 'Enter your birthdate to compute exact age details';
+            showToast('Please select Date of Birth');
             return;
         }
 
-        const usingToday = !asOfEl.value;
-        const now = new Date();
-        const localTodayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        const asOf = this.#parseDateUTC(asOfEl.value || localTodayStr);
-        if (!asOf) return;
+        const todayIso = new Date().toISOString().split('T')[0];
+        const asOf = this.#parseDateUTC(asOfEl.value || todayIso);
+        if (!asOf) {
+            showToast('Please enter a valid target date');
+            return;
+        }
+        this.playFeedback(600);
 
         if (birth.ms > asOf.ms) {
             if (agePrim) agePrim.textContent = 'Invalid Date Range';
@@ -154,33 +125,34 @@ export class DateCalculator extends BaseCalculator {
         const totalWeeks = (totalDaysLived / 7).toFixed(1);
 
         if (agePrim) agePrim.textContent = `${years} Years, ${months} Months, ${days} Days`;
-        if (ageBreak) ageBreak.textContent = `Total Days Lived: ${totalDaysLived.toLocaleString()} days • ${totalWeeks} weeks${usingToday ? ' (as of Today)' : ''}`;
+        if (ageBreak) ageBreak.textContent = `Total Days Lived: ${totalDaysLived.toLocaleString()} days • ${totalWeeks} weeks`;
     }
 
     /**
      * Adds or subtracts specified days from a date.
      */
-    calculateAddSub(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
+    calculateAddSub() {
         const asDateEl = document.getElementById('addsubDate');
         const opEl = document.getElementById('addsubOperation') || document.getElementById('addsubOp');
         const daysEl = document.getElementById('addsubDays');
 
         if (!asDateEl || !opEl || !daysEl) return;
 
-        const resEl = document.getElementById('addsubResult');
-        const dayEl = document.getElementById('addsubDayOfWeek');
-
         const parsed = this.#parseDateUTC(asDateEl.value);
-        const daysRaw = daysEl.value.trim();
-        const days = parseInt(daysRaw, 10);
-        if (!parsed || !daysRaw || isNaN(days)) {
-            if (resEl) resEl.textContent = '--';
-            if (dayEl) dayEl.textContent = '--';
+        const rawDays = daysEl.value.trim();
+        if (!parsed || !rawDays) {
+            showToast('Please select a Start Date and Number of Days');
             return;
         }
 
         const op = opEl.value;
+        const days = parseInt(rawDays, 10);
+        if (isNaN(days) || days < 0) {
+            showToast('Please enter a valid number of days');
+            return;
+        }
+        this.playFeedback(600);
+
         const resultDate = new Date(parsed.ms);
         if (op === 'add') {
             resultDate.setUTCDate(resultDate.getUTCDate() + days);
@@ -190,6 +162,8 @@ export class DateCalculator extends BaseCalculator {
 
         const options = { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         const startDate = new Date(parsed.ms);
+        const resEl = document.getElementById('addsubResult');
+        const dayEl = document.getElementById('addsubDayOfWeek');
         if (resEl) resEl.textContent = resultDate.toLocaleDateString(undefined, options);
         if (dayEl) dayEl.textContent = `${op === 'add' ? '+' : '−'} ${days} days from ${startDate.toLocaleDateString(undefined, { timeZone: 'UTC' })}`;
     }

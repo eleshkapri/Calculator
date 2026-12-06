@@ -134,8 +134,6 @@ export class ScientificCalculator extends StandardCalculator {
             data.expr = (data.expr ? data.expr.trim() + ' ' : '') + `${prefix}(`;
             data.current = '0';
             data.waitingForNewNumber = false;
-            data.pendingOperatorEntry = true;
-            data.hasInput = true;
             this.updateDisplay('sci');
             return;
         }
@@ -245,8 +243,6 @@ export class ScientificCalculator extends StandardCalculator {
                 }
             }
             data.waitingForNewNumber = true;
-            data.pendingOperatorEntry = false;
-            data.hasInput = true;
             this.updateDisplay('sci');
             return;
         }
@@ -263,8 +259,6 @@ export class ScientificCalculator extends StandardCalculator {
             data.current = 'Error';
             data.waitingForNewNumber = true;
         }
-        data.pendingOperatorEntry = false;
-        data.hasInput = true;
 
         this.updateDisplay('sci');
     }
@@ -277,7 +271,6 @@ export class ScientificCalculator extends StandardCalculator {
         state.angleMode = state.angleMode === 'DEG' ? 'RAD' : 'DEG';
         const pill = document.getElementById('sciAngleMode');
         if (pill) pill.textContent = state.angleMode;
-        this.updateDisplay('sci');
     }
 }
 

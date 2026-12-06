@@ -38,6 +38,10 @@ export class FinancialCalculator extends BaseCalculator {
             AUD: 1.51
         };
         this.ratesLastUpdated = null;
+        this.hasCalculatedEMI = false;
+        this.hasCalculatedCompound = false;
+        this.hasConvertedCurrency = false;
+        this.currencyLastSource = 'from';
     }
 
     /**
@@ -65,7 +69,7 @@ export class FinancialCalculator extends BaseCalculator {
             }
         } catch (e) {}
 
-        // Two-way synchronization between number input boxes and range sliders
+        // Two-way visual synchronization between number input boxes and range sliders (no auto-calculate)
         const syncInputs = [
             ['loanAmount', 'loanAmountRange'],
             ['interestRate', 'interestRateRange'],
@@ -78,23 +82,21 @@ export class FinancialCalculator extends BaseCalculator {
             if (num && range) {
                 num.addEventListener('input', () => {
                     if (num.value.trim() !== '') range.value = num.value;
-                    this.calculateEMI();
                 });
-                range.addEventListener('input', () => { num.value = range.value; this.calculateEMI(); });
+                range.addEventListener('input', () => {
+                    num.value = range.value;
+                });
             }
         });
 
-        // Compound interest input listeners
-        ['ciPrincipal', 'ciMonthly', 'ciRate', 'ciYears', 'ciCompoundFreq'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('input', () => this.calculateCompound());
-                el.addEventListener('change', () => this.calculateCompound());
-            }
+        // Track last edited currency input without auto-calculating
+        document.getElementById('currencyValFrom')?.addEventListener('input', () => {
+            this.currencyLastSource = 'from';
+        });
+        document.getElementById('currencyValTo')?.addEventListener('input', () => {
+            this.currencyLastSource = 'to';
         });
 
-        this.calculateEMI();
-        this.calculateCompound();
         this.fetchLiveRates();
     }
 
@@ -108,8 +110,8 @@ export class FinancialCalculator extends BaseCalculator {
             this.currentCurrency = code;
             localStorage.setItem('calverse_fin_currency', code);
             this.updateLabels();
-            this.calculateEMI();
-            this.calculateCompound();
+            if (this.hasCalculatedEMI) this.calculateEMI();
+            if (this.hasCalculatedCompound) this.calculateCompound();
         }
     }
 
@@ -142,34 +144,26 @@ export class FinancialCalculator extends BaseCalculator {
      * Computes loan EMI and updates breakdown charts.
      */
     calculateEMI() {
-        const rawP = document.getElementById('loanAmount')?.value?.trim() || '';
-        const rawR = document.getElementById('interestRate')?.value?.trim() || '';
-        const rawT = document.getElementById('loanTenure')?.value?.trim() || '';
+        const rawP = document.getElementById('loanAmount')?.value.trim() || '';
+        const rawR = document.getElementById('interestRate')?.value.trim() || '';
+        const rawT = document.getElementById('loanTenure')?.value.trim() || '';
+
+        if (!rawP || !rawR || !rawT) {
+            showToast('Please enter Loan Amount, Interest Rate, and Tenure');
+            return;
+        }
 
         const P = parseFloat(rawP);
         const annualRate = parseFloat(rawR);
         const tenureYears = parseFloat(rawT);
 
-        const emiEl = document.getElementById('emiMonthly');
-        const prinEl = document.getElementById('emiPrincipal');
-        const intEl = document.getElementById('emiTotalInterest');
-        const totEl = document.getElementById('emiTotalPayable');
-        const ratioPrinEl = document.getElementById('ratioPrincipal');
-        const ratioIntEl = document.getElementById('ratioInterest');
-        const barPrin = document.getElementById('barPrincipal');
-        const barInt = document.getElementById('barInterest');
-
-        if (!rawP || !rawR || !rawT || !Number.isFinite(P) || !Number.isFinite(annualRate) || !Number.isFinite(tenureYears) || P <= 0 || annualRate < 0 || tenureYears <= 0) {
-            if (emiEl) emiEl.textContent = '--';
-            if (prinEl) prinEl.textContent = '--';
-            if (intEl) intEl.textContent = '--';
-            if (totEl) totEl.textContent = '--';
-            if (ratioPrinEl) ratioPrinEl.textContent = '--';
-            if (ratioIntEl) ratioIntEl.textContent = '--';
-            if (barPrin) barPrin.style.width = '0%';
-            if (barInt) barInt.style.width = '0%';
+        if (isNaN(P) || isNaN(annualRate) || isNaN(tenureYears) || P <= 0 || annualRate < 0 || tenureYears <= 0) {
+            showToast('Please enter valid positive loan values');
             return;
         }
+
+        this.playFeedback(600);
+        this.hasCalculatedEMI = true;
 
         const N = tenureYears * 12; // Total months
         const r = (annualRate / 12) / 100; // Monthly fractional interest
@@ -188,6 +182,15 @@ export class FinancialCalculator extends BaseCalculator {
             totalPayment = emi * N;
             totalInterest = totalPayment - P;
         }
+
+        const emiEl = document.getElementById('emiMonthly');
+        const prinEl = document.getElementById('emiPrincipal');
+        const intEl = document.getElementById('emiTotalInterest');
+        const totEl = document.getElementById('emiTotalPayable');
+        const ratioPrinEl = document.getElementById('ratioPrincipal');
+        const ratioIntEl = document.getElementById('ratioInterest');
+        const barPrin = document.getElementById('barPrincipal');
+        const barInt = document.getElementById('barInterest');
 
         if (emiEl) emiEl.textContent = this.formatMoney(emi);
         if (prinEl) prinEl.textContent = this.formatMoney(P);
@@ -214,10 +217,15 @@ export class FinancialCalculator extends BaseCalculator {
      * Computes future value of compound lump sum plus recurring monthly contributions.
      */
     calculateCompound() {
-        const rawP = document.getElementById('ciPrincipal')?.value?.trim() || '';
-        const rawPMT = document.getElementById('ciMonthly')?.value?.trim() || '';
-        const rawRate = document.getElementById('ciRate')?.value?.trim() || '';
-        const rawYears = document.getElementById('ciYears')?.value?.trim() || '';
+        const rawP = document.getElementById('ciPrincipal')?.value.trim() || '';
+        const rawPMT = document.getElementById('ciMonthly')?.value.trim() || '';
+        const rawRate = document.getElementById('ciRate')?.value.trim() || '';
+        const rawYears = document.getElementById('ciYears')?.value.trim() || '';
+
+        if ((!rawP && !rawPMT) || !rawRate || !rawYears) {
+            showToast('Please enter Principal/Contribution, Rate, and Years');
+            return;
+        }
 
         const P = rawP ? parseFloat(rawP) : 0;
         const PMT = rawPMT ? parseFloat(rawPMT) : 0;
@@ -226,20 +234,13 @@ export class FinancialCalculator extends BaseCalculator {
         const freqSelect = document.getElementById('ciCompoundFreq');
         const n = parseInt(freqSelect?.value || '12', 10);
 
-        const fvEl = document.getElementById('ciFutureValue');
-        const invEl = document.getElementById('ciTotalInvested');
-        const intEl = document.getElementById('ciTotalInterest');
-        const barInv = document.getElementById('ciBarInvested');
-        const barInt = document.getElementById('ciBarInterest');
-
-        if ((!rawP && !rawPMT) || !rawRate || !rawYears || !Number.isFinite(P) || !Number.isFinite(PMT) || !Number.isFinite(annualRate) || !Number.isFinite(years) || years <= 0 || annualRate < 0) {
-            if (fvEl) fvEl.textContent = '--';
-            if (invEl) invEl.textContent = '--';
-            if (intEl) intEl.textContent = '--';
-            if (barInv) barInv.style.width = '0%';
-            if (barInt) barInt.style.width = '0%';
+        if ([P, PMT, annualRate, years].some(isNaN) || P < 0 || PMT < 0 || annualRate < 0 || years <= 0) {
+            showToast('Please enter valid investment values');
             return;
         }
+
+        this.playFeedback(600);
+        this.hasCalculatedCompound = true;
 
         const r = annualRate / 100;
         const totalInvested = P + (PMT * 12 * years);
@@ -261,6 +262,12 @@ export class FinancialCalculator extends BaseCalculator {
 
         const totalFutureValue = fvPrincipal + fvContributions;
         const totalInterest = Math.max(0, totalFutureValue - totalInvested);
+
+        const fvEl = document.getElementById('ciFutureValue');
+        const invEl = document.getElementById('ciTotalInvested');
+        const intEl = document.getElementById('ciTotalInterest');
+        const barInv = document.getElementById('ciBarInvested');
+        const barInt = document.getElementById('ciBarInterest');
 
         if (fvEl) fvEl.textContent = this.formatMoney(totalFutureValue);
         if (invEl) invEl.textContent = this.formatMoney(totalInvested);
@@ -306,7 +313,7 @@ export class FinancialCalculator extends BaseCalculator {
                 if (pulseDot) pulseDot.style.backgroundColor = '';
                 if (statusEl) statusEl.textContent = `Updated: ${this.ratesLastUpdated.toLocaleTimeString()}`;
                 if (showFeedback) showToast('Live exchange rates updated!');
-                this.convert('from');
+                if (this.hasConvertedCurrency) this.convert(this.currencyLastSource, false);
                 this.renderPopularPairs();
             } else {
                 throw new Error('Invalid rates payload');
@@ -319,7 +326,7 @@ export class FinancialCalculator extends BaseCalculator {
                     : 'Using offline fallback rates';
             }
             if (showFeedback) showToast('Using offline exchange rates');
-            this.convert('from');
+            if (this.hasConvertedCurrency) this.convert(this.currencyLastSource, false);
             this.renderPopularPairs();
         } finally {
             if (refreshBtn) refreshBtn.classList.remove('spinning');
@@ -328,10 +335,11 @@ export class FinancialCalculator extends BaseCalculator {
     }
 
     /**
-     * Converts active currency inputs bidirectionally.
-     * @param {'from'|'to'} [source='from']
+     * Converts active currency inputs bidirectionally on explicit button click.
+     * @param {'from'|'to'} [source]
+     * @param {boolean} [withAudio=true]
      */
-    convert(source = 'from') {
+    convert(source = this.currencyLastSource, withAudio = true) {
         const fromUnit = document.getElementById('currencyUnitFrom')?.value || 'USD';
         const toUnit = document.getElementById('currencyUnitTo')?.value || 'INR';
         const fromRate = this.rates[fromUnit] || 1;
@@ -340,32 +348,40 @@ export class FinancialCalculator extends BaseCalculator {
         const fromInput = document.getElementById('currencyValFrom');
         const toInput = document.getElementById('currencyValTo');
         const formulaEl = document.getElementById('currencyFormula');
+        if (!fromInput || !toInput) return;
+
+        let activeSource = source || 'from';
+        if (activeSource === 'from' && fromInput.value.trim() === '' && toInput.value.trim() !== '') {
+            activeSource = 'to';
+        } else if (activeSource === 'to' && toInput.value.trim() === '' && fromInput.value.trim() !== '') {
+            activeSource = 'from';
+        }
+
+        const rawStr = activeSource === 'from' ? fromInput.value.trim() : toInput.value.trim();
+        if (!rawStr) {
+            showToast('Please enter an amount to convert');
+            return;
+        }
+        const val = parseFloat(rawStr);
+        if (isNaN(val) || val < 0) {
+            showToast('Please enter a valid positive amount');
+            return;
+        }
+
+        if (withAudio) this.playFeedback(600);
+        this.hasConvertedCurrency = true;
+
+        if (activeSource === 'from') {
+            const converted = (val / fromRate) * toRate;
+            toInput.value = parseFloat(converted.toFixed(4));
+        } else {
+            const converted = (val / toRate) * fromRate;
+            fromInput.value = parseFloat(converted.toFixed(4));
+        }
 
         const oneUnitConverted = (1 / fromRate) * toRate;
         if (formulaEl) {
-            formulaEl.textContent = `1 ${fromUnit} = ${oneUnitConverted.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${toUnit}`;
-        }
-
-        if (source === 'from' && fromInput && toInput) {
-            const raw = fromInput.value.trim();
-            if (raw === '') {
-                toInput.value = '';
-                return;
-            }
-            const val = parseFloat(raw);
-            if (isNaN(val)) return;
-            const converted = (val / fromRate) * toRate;
-            toInput.value = parseFloat(converted.toFixed(4));
-        } else if (source === 'to' && fromInput && toInput) {
-            const raw = toInput.value.trim();
-            if (raw === '') {
-                fromInput.value = '';
-                return;
-            }
-            const val = parseFloat(raw);
-            if (isNaN(val)) return;
-            const converted = (val / toRate) * fromRate;
-            fromInput.value = parseFloat(converted.toFixed(4));
+            formulaEl.textContent = `${fromInput.value} ${fromUnit} = ${toInput.value} ${toUnit}  (1 ${fromUnit} = ${oneUnitConverted.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${toUnit})`;
         }
     }
 
@@ -376,11 +392,15 @@ export class FinancialCalculator extends BaseCalculator {
         this.playFeedback(600);
         const fromSelect = document.getElementById('currencyUnitFrom');
         const toSelect = document.getElementById('currencyUnitTo');
+        const fromInput = document.getElementById('currencyValFrom');
+        const toInput = document.getElementById('currencyValTo');
         if (fromSelect && toSelect) {
             const temp = fromSelect.value;
             fromSelect.value = toSelect.value;
             toSelect.value = temp;
-            this.convert('from');
+            if (fromInput && toInput && this.hasConvertedCurrency) {
+                this.convert(this.currencyLastSource, false);
+            }
         }
     }
 
@@ -424,11 +444,15 @@ export class FinancialCalculator extends BaseCalculator {
         this.playFeedback(600);
         const fromSelect = document.getElementById('currencyUnitFrom');
         const toSelect = document.getElementById('currencyUnitTo');
+        const toInput = document.getElementById('currencyValTo');
+        const formulaEl = document.getElementById('currencyFormula');
         if (fromSelect && toSelect) {
             fromSelect.value = from;
             toSelect.value = to;
-            this.convert('from');
-            showToast(`Switched pair to ${from}/${to}`);
+            this.hasConvertedCurrency = false;
+            if (toInput) toInput.value = '';
+            if (formulaEl) formulaEl.textContent = 'Enter amount and click Convert Currency';
+            showToast(`Switched pair to ${from}/${to} — click Convert Currency`);
         }
     }
 }

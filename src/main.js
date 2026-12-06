@@ -35,6 +35,7 @@ import {
 import { ScientificEngine, inputFunc, toggleAngleMode, toggle2nd } from './features/scientific.js';
 import { GraphEngine } from './features/graphing.js';
 import { FinancialEngine } from './features/financial.js';
+import { ConverterEngine } from './features/converter.js';
 import { ProgrammerEngine } from './features/programmer.js';
 import { HealthEngine } from './features/health.js';
 import { DateEngine } from './features/date.js';
@@ -83,13 +84,16 @@ export class CalVerseFacade {
         this.clearHistory = clearHistory;
 
         // Graphing API
-        this.plotGraph = () => GraphEngine.render();
+        this.plotGraph = () => GraphEngine.plot();
         this.setGraphPreset = (f1, f2) => {
             const i1 = document.getElementById('graphFuncInput1');
             const i2 = document.getElementById('graphFuncInput2');
             if (i1) i1.value = f1;
             if (i2) i2.value = f2;
+            GraphEngine.plottedFns = ['', ''];
             GraphEngine.render();
+            SoundFx.playClick(600);
+            showToast('Preset loaded — click Plot Functions');
         };
         this.zoomGraph = (factor) => GraphEngine.zoom(factor);
         this.resetGraph = () => GraphEngine.reset();
@@ -102,6 +106,9 @@ export class CalVerseFacade {
         this.convertCurrency = (source) => FinancialEngine.convert(source);
         this.swapCurrencyUnits = () => FinancialEngine.swap();
         this.setQuickPair = (from, to) => FinancialEngine.setQuickPair(from, to);
+
+        // Unit Converter API
+        this.convertUnits = () => ConverterEngine.convert();
 
         // Programmer API
         this.setRadix = (r) => ProgrammerEngine.setRadix(r);

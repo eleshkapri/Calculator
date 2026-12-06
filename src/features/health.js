@@ -22,7 +22,7 @@
 
 import { BaseCalculator } from './base.js';
 import { state } from '../core/state.js';
-import { getFloatVal } from '../core/dom.js';
+import { getFloatVal, showToast } from '../core/dom.js';
 
 export class HealthCalculator extends BaseCalculator {
     constructor(id = 'health') {
@@ -30,24 +30,16 @@ export class HealthCalculator extends BaseCalculator {
     }
 
     /**
-     * Attaches live listeners and runs initial calculation silently.
+     * Initializes health engine without auto-calculating on boot.
      */
     init() {
         if (!this.isInitialized) {
             this.markInitialized();
-            const inputIds = ['healthAge', 'healthHeightCm', 'healthHeightFt', 'healthHeightIn', 'healthWeightKg', 'healthWeightLbs'];
-            inputIds.forEach(id => {
-                document.getElementById(id)?.addEventListener('input', () => this.calculate(false));
-            });
-            document.querySelectorAll('input[name="healthGender"]').forEach(radio => {
-                radio.addEventListener('change', () => this.calculate(false));
-            });
         }
-        this.calculate(false);
     }
 
     /**
-     * Toggles between Metric and Imperial measurement systems.
+     * Toggles between Metric and Imperial measurement systems and resets uncalculated display.
      * @param {'metric'|'imperial'} unit
      */
     setUnit(unit) {
@@ -67,7 +59,22 @@ export class HealthCalculator extends BaseCalculator {
         if (wmCard) wmCard.style.display = unit === 'metric' ? 'flex' : 'none';
         if (wiCard) wiCard.style.display = unit === 'imperial' ? 'flex' : 'none';
 
-        this.calculate(false);
+        const valEl = document.getElementById('bmiValue');
+        const badgeEl = document.getElementById('bmiCategory');
+        const pointerEl = document.getElementById('bmiPointer');
+        const rangeEl = document.getElementById('healthyRangeVal');
+        const bmrEl = document.getElementById('bmrVal');
+        const tdeeEl = document.getElementById('tdeeVal');
+
+        if (valEl) valEl.textContent = '--';
+        if (badgeEl) {
+            badgeEl.textContent = 'Enter details to calculate';
+            badgeEl.className = 'bmi-badge';
+        }
+        if (pointerEl) pointerEl.style.display = 'none';
+        if (rangeEl) rangeEl.textContent = '--';
+        if (bmrEl) bmrEl.textContent = '--';
+        if (tdeeEl) tdeeEl.textContent = '--';
     }
 
     /**
@@ -76,59 +83,44 @@ export class HealthCalculator extends BaseCalculator {
      * @param {boolean} [withAudio=true]
      */
     calculate(withAudio = true) {
-        if (withAudio) this.playFeedback(600);
         const unit = state.health.unit;
-        const resetOutputs = (msg = 'Enter height & weight') => {
-            const valEl = document.getElementById('bmiValue');
-            const badgeEl = document.getElementById('bmiCategory');
-            const pointerEl = document.getElementById('bmiPointer');
-            const rangeEl = document.getElementById('healthyRangeVal');
-            const bmrEl = document.getElementById('bmrVal');
-            const tdeeEl = document.getElementById('tdeeVal');
-            if (valEl) valEl.textContent = '--';
-            if (badgeEl) {
-                badgeEl.textContent = msg;
-                badgeEl.className = 'bmi-badge';
-            }
-            if (pointerEl) pointerEl.style.opacity = '0';
-            if (rangeEl) rangeEl.textContent = '--';
-            if (bmrEl) bmrEl.textContent = '--';
-            if (tdeeEl) tdeeEl.textContent = '--';
-        };
-
+        const rawAge = document.getElementById('healthAge')?.value.trim() || '';
+        const age = rawAge ? parseFloat(rawAge) : NaN;
         let heightM = 0;
         let weightKg = 0;
 
         if (unit === 'metric') {
-            const hRaw = document.getElementById('healthHeightCm')?.value?.trim() || '';
-            const wRaw = document.getElementById('healthWeightKg')?.value?.trim() || '';
-            if (!hRaw || !wRaw) {
-                resetOutputs();
+            const rawH = document.getElementById('healthHeightCm')?.value.trim() || '';
+            const rawW = document.getElementById('healthWeightKg')?.value.trim() || '';
+            if (!rawAge || !rawH || !rawW) {
+                showToast('Please enter Age, Height, and Weight');
                 return;
             }
-            const hCm = parseFloat(hRaw);
-            const wKg = parseFloat(wRaw);
-            heightM = hCm / 100;
-            weightKg = wKg;
+            heightM = parseFloat(rawH) / 100;
+            weightKg = parseFloat(rawW);
         } else {
-            const ftRaw = document.getElementById('healthHeightFt')?.value?.trim() || '';
-            const inRaw = document.getElementById('healthHeightIn')?.value?.trim() || '';
-            const lbsRaw = document.getElementById('healthWeightLbs')?.value?.trim() || '';
-            if ((!ftRaw && !inRaw) || !lbsRaw) {
-                resetOutputs();
+            const rawFt = document.getElementById('healthHeightFt')?.value.trim() || '';
+            const rawIn = document.getElementById('healthHeightIn')?.value.trim() || '0';
+            const rawLbs = document.getElementById('healthWeightLbs')?.value.trim() || '';
+            if (!rawAge || !rawFt || !rawLbs) {
+                showToast('Please enter Age, Height, and Weight');
                 return;
             }
-            const feet = parseFloat(ftRaw) || 0;
-            const inches = parseFloat(inRaw) || 0;
-            const lbs = parseFloat(lbsRaw) || 0;
+            const feet = parseFloat(rawFt);
+            const inches = parseFloat(rawIn || '0');
+            const lbs = parseFloat(rawLbs);
             heightM = ((feet * 12) + inches) * 0.0254;
             weightKg = lbs * 0.453592;
         }
 
-        if (!Number.isFinite(heightM) || !Number.isFinite(weightKg) || heightM <= 0 || weightKg <= 0) {
-            resetOutputs('Enter valid measurements');
+        const gender = document.querySelector('input[name="healthGender"]:checked')?.value || 'male';
+
+        if (isNaN(age) || age <= 0 || isNaN(heightM) || heightM <= 0 || isNaN(weightKg) || weightKg <= 0) {
+            showToast('Please enter valid positive Age, Height, and Weight');
             return;
         }
+
+        if (withAudio) this.playFeedback(600);
 
         // BMI Computation
         const bmi = weightKg / (heightM * heightM);
@@ -167,7 +159,7 @@ export class HealthCalculator extends BaseCalculator {
             badgeEl.className = `bmi-badge ${badgeClass}`;
         }
         if (pointerEl) {
-            pointerEl.style.opacity = '1';
+            pointerEl.style.display = 'block';
             pointerEl.style.left = `${gaugePct.toFixed(1)}%`;
         }
 
@@ -186,19 +178,6 @@ export class HealthCalculator extends BaseCalculator {
             }
         }
 
-        const ageRaw = document.getElementById('healthAge')?.value?.trim() || '';
-        const age = parseFloat(ageRaw);
-        const bmrEl = document.getElementById('bmrVal');
-        const tdeeEl = document.getElementById('tdeeVal');
-
-        if (!ageRaw || !Number.isFinite(age) || age <= 0) {
-            if (bmrEl) bmrEl.textContent = '--';
-            if (tdeeEl) tdeeEl.textContent = '--';
-            return;
-        }
-
-        const gender = document.querySelector('input[name="healthGender"]:checked')?.value || 'male';
-
         // Basal Metabolic Rate (BMR) - Mifflin-St Jeor formula
         let bmr = (10 * weightKg) + (6.25 * heightM * 100) - (5 * age);
         bmr = gender === 'male' ? bmr + 5 : bmr - 161;
@@ -206,7 +185,10 @@ export class HealthCalculator extends BaseCalculator {
         // Total Daily Energy Expenditure (TDEE) with light activity factor (1.375x)
         const tdee = bmr * 1.375;
 
+        const bmrEl = document.getElementById('bmrVal');
         if (bmrEl) bmrEl.textContent = `${Math.round(bmr).toLocaleString()} kcal / day`;
+
+        const tdeeEl = document.getElementById('tdeeVal');
         if (tdeeEl) tdeeEl.textContent = `${Math.round(tdee).toLocaleString()} kcal / day`;
     }
 }

@@ -22,7 +22,7 @@
  */
 
 import { BaseCalculator } from './base.js';
-import { escapeHtml } from '../core/dom.js';
+import { escapeHtml, showToast } from '../core/dom.js';
 
 export class EquationCalculator extends BaseCalculator {
     constructor(id = 'equations') {
@@ -30,15 +30,11 @@ export class EquationCalculator extends BaseCalculator {
     }
 
     /**
-     * Initializes default quadratic, linear, and fraction models.
+     * Initializes equation solver cleanly without auto-solving on boot.
      */
     init() {
         if (this.isInitialized) return;
         this.markInitialized();
-
-        this.solveQuadratic();
-        this.solveLinearSystem();
-        this.calculateFraction();
     }
 
     /**
@@ -55,16 +51,13 @@ export class EquationCalculator extends BaseCalculator {
         const stepForm = document.getElementById('quadStepFormula');
         const stepVert = document.getElementById('quadStepVertex');
 
-        this.updateLiveEquation(a, b, c);
-
         if (isNaN(a) || isNaN(b) || isNaN(c)) {
-            if (r1El) r1El.textContent = '--';
-            if (r2El) r2El.textContent = '--';
-            if (stepDisc) stepDisc.innerHTML = '<span class="step-num">1.</span> Enter coefficients a, b, and c above to compute discriminant Δ';
-            if (stepForm) stepForm.innerHTML = '<span class="step-num">2.</span> Quadratic Formula: x = (−b ± √Δ) / 2a';
-            if (stepVert) stepVert.innerHTML = '<span class="step-num">3.</span> Vertex: (h, k) = (−−, −−)';
+            showToast('Please enter coefficients a, b, and c');
             return;
         }
+
+        this.playFeedback(600);
+        this.updateLiveEquation(a, b, c);
 
         // Linear degenerate case (a = 0)
         if (a === 0) {
@@ -152,13 +145,10 @@ export class EquationCalculator extends BaseCalculator {
         const sDy = document.getElementById('linStepDy');
 
         if ([a1, b1, c1, a2, b2, c2].some(isNaN)) {
-            if (xEl) xEl.textContent = '--';
-            if (yEl) yEl.textContent = '--';
-            if (sD) sD.innerHTML = '<span class="step-num">D</span> Enter all 6 coefficients above to solve automatically';
-            if (sDx) sDx.innerHTML = '<span class="step-num">Dₓ</span> = (c₁·b₂ − c₂·b₁)';
-            if (sDy) sDy.innerHTML = '<span class="step-num">Dᵧ</span> = (a₁·c₂ − a₂·c₁)';
+            showToast('Please enter all 6 coefficients');
             return;
         }
+        this.playFeedback(600);
 
         const D = a1 * b2 - a2 * b1;
         const Dx = c1 * b2 - c2 * b1;
@@ -206,20 +196,15 @@ export class EquationCalculator extends BaseCalculator {
         const s2 = document.getElementById('fracStep2');
 
         if ([n1, d1, n2, d2].some(isNaN)) {
-            if (resFracEl) resFracEl.textContent = '--';
-            if (resMixedEl) resMixedEl.textContent = '--';
-            if (resDecEl) resDecEl.textContent = '--';
-            if (s1) s1.textContent = 'Enter numerators and denominators above to simplify';
-            if (s2) s2.textContent = '';
+            showToast('Please enter both fractions');
             return;
         }
-
         if (d1 === 0 || d2 === 0) {
             if (resFracEl) resFracEl.textContent = 'Invalid Denominator';
-            if (resMixedEl) resMixedEl.textContent = '--';
-            if (resDecEl) resDecEl.textContent = '--';
+            showToast('Denominator cannot be 0');
             return;
         }
+        this.playFeedback(600);
 
         let num = 0;
         let den = 1;

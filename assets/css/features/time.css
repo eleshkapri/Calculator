@@ -71,6 +71,7 @@
     content: attr(data-placeholder);
     color: var(--text-muted);
     opacity: 0.65;
+    font-weight: 400;
 }
 
 .time-result-display-wrapper {
