@@ -330,7 +330,7 @@ export class StandardCalculator extends BaseCalculator {
         }
     }
 
-    // --- History Management (XSS Protected) ---
+    // --- History Management (XSS Protected & Deferred Render) ---
     addHistory(expr, result) {
         state.history.unshift({
             expr,
@@ -339,13 +339,38 @@ export class StandardCalculator extends BaseCalculator {
         });
         if (state.history.length > 50) state.history.pop();
         StorageEngine.saveHistory(state.history);
-        this.renderHistoryList();
+
+        const count = document.getElementById('historyCount');
+        if (count) count.textContent = state.history.length;
+
+        const drawer = document.getElementById('historyDrawer');
+        if (drawer && drawer.classList.contains('open')) {
+            this.renderHistoryList();
+        }
     }
 
     renderHistoryList() {
         const list = document.getElementById('historyList');
         const count = document.getElementById('historyCount');
         if (!list) return;
+
+        if (!list.dataset.delegated) {
+            list.dataset.delegated = '1';
+            list.addEventListener('click', (e) => {
+                const item = e.target.closest('.history-item');
+                if (!item) return;
+                const idx = parseInt(item.dataset.index, 10);
+                const record = state.history[idx];
+                const modeType = (state.currentMode === 'scientific') ? 'sci' : 'std';
+                if (record && state[modeType]) {
+                    state[modeType].expr = `${record.expr} =`;
+                    state[modeType].current = record.result;
+                    state[modeType].waitingForNewNumber = true;
+                    this.updateDisplay(modeType);
+                    copyToClipboard(record.result);
+                }
+            });
+        }
 
         if (count) count.textContent = state.history.length;
         if (state.history.length === 0) {
@@ -360,21 +385,6 @@ export class StandardCalculator extends BaseCalculator {
                 <div class="hist-res">${escapeHtml(item.result)}</div>
             </div>
         `).join('');
-
-        list.querySelectorAll('.history-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const idx = parseInt(item.dataset.index, 10);
-                const record = state.history[idx];
-                const modeType = (state.currentMode === 'scientific') ? 'sci' : 'std';
-                if (record && state[modeType]) {
-                    state[modeType].expr = `${record.expr} =`;
-                    state[modeType].current = record.result;
-                    state[modeType].waitingForNewNumber = true;
-                    this.updateDisplay(modeType);
-                    copyToClipboard(record.result);
-                }
-            });
-        });
     }
 
     clearHistory() {

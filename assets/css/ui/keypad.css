@@ -28,6 +28,8 @@
 }
 
 .util-icon-btn {
+    position: relative;
+    overflow: hidden;
     background: transparent;
     border: none;
     color: var(--text-secondary);
@@ -38,8 +40,9 @@
     justify-content: center;
     border-radius: 50%;
     cursor: pointer;
-    transition: var(--transition);
+    transition: var(--btn-transition);
     padding: 0;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -48,8 +51,10 @@
     background: var(--bg-surface-hover);
 }
 
-.util-icon-btn:active {
+.util-icon-btn:active,
+.util-icon-btn.is-pressed {
     transform: scale(0.92);
+    background: var(--bg-surface-hover);
 }
 
 .util-backspace-btn {
@@ -65,6 +70,8 @@
 }
 
 .mem-btn {
+    position: relative;
+    overflow: hidden;
     flex: 1;
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
@@ -74,13 +81,21 @@
     padding: 5px 2px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: var(--transition);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: var(--btn-transition);
 }
 
 .mem-btn:hover {
     background: var(--bg-surface-hover);
     color: var(--text-primary);
     border-color: var(--border-highlight);
+}
+
+.mem-btn:active,
+.mem-btn.is-pressed {
+    transform: scale(0.94);
+    background: var(--bg-surface-hover);
 }
 
 /* Keypads - Laptop & Desktop Defaults */
@@ -145,6 +160,8 @@
 }
 
 .btn {
+    position: relative;
+    overflow: hidden;
     border: 1px solid var(--btn-num-border);
     height: 48px;
     border-radius: var(--radius-sm);
@@ -155,7 +172,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: var(--transition);
+    transition: var(--btn-transition);
     user-select: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -176,8 +193,9 @@
     padding: 2px 4px;
 }
 
-.btn:active {
-    transform: scale(0.95);
+.btn:active,
+.btn.is-pressed {
+    transform: scale(0.93);
 }
 
 .btn-num {
@@ -264,6 +282,7 @@
 .unit-msec { background: var(--unit-msec-bg); color: var(--unit-msec-text); border-color: var(--unit-msec-border); }
 
 .btn-equals {
+    --ripple-color: var(--ripple-color-strong);
     background: var(--btn-equals-bg);
     color: var(--btn-equals-text);
     font-size: 1.25rem;
@@ -275,4 +294,91 @@
     background: var(--btn-equals-hover);
     box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
     transform: translateY(-1px);
+}
+
+.btn-equals:active,
+.btn-equals.is-pressed {
+    transform: scale(0.93);
+}
+
+/* Global Zero-Latency Tactile & One UI Ripple Animation */
+.sub-tab, .cat-btn, .quick-pct-chip, .stepper-btn, .sw-btn, .btn-primary,
+.nav-item, .word-btn, .radix-row, .copy-btn, .copy-pill-btn, .preset-pill,
+.preset-chip, .chart-mode-pill, .unit-pill, .gate-mode-pill, .gate-help-btn,
+.gate-window-ctrl, .const-chip, .utility-btn, .angle-mode-pill, .format-badge,
+.tool-btn, .text-btn, .close-btn, .action-icon-btn, .mobile-toggle,
+.active-calculator-title, .download-action-btn, .primary-download-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.gate-btn, .sw-btn, .sub-tab, .cat-btn, .quick-pct-chip, .stepper-btn,
+.btn-primary, .word-btn, .radix-row, .preset-pill, .preset-chip,
+.chart-mode-pill, .unit-pill, .gate-mode-pill, .text-btn,
+.download-action-btn, .primary-download-btn {
+    position: relative;
+    overflow: hidden;
+    transition: var(--btn-transition);
+}
+
+.sub-tab:active, .sub-tab.is-pressed,
+.cat-btn:active, .cat-btn.is-pressed,
+.quick-pct-chip:active, .quick-pct-chip.is-pressed,
+.stepper-btn:active, .stepper-btn.is-pressed,
+.sw-btn:active, .sw-btn.is-pressed,
+.btn-primary:active, .btn-primary.is-pressed,
+.word-btn:active, .word-btn.is-pressed,
+.radix-row:active, .radix-row.is-pressed,
+.preset-pill:active, .preset-pill.is-pressed,
+.preset-chip:active, .preset-chip.is-pressed,
+.chart-mode-pill:active, .chart-mode-pill.is-pressed,
+.unit-pill:active, .unit-pill.is-pressed,
+.gate-mode-pill:active, .gate-mode-pill.is-pressed,
+.text-btn:active, .text-btn.is-pressed,
+.download-action-btn:active, .download-action-btn.is-pressed,
+.primary-download-btn:active, .primary-download-btn.is-pressed,
+.nav-item:active, .nav-item.is-pressed,
+.const-chip:active, .const-chip.is-pressed,
+.utility-btn:active, .utility-btn.is-pressed,
+.copy-btn:active, .copy-btn.is-pressed,
+.copy-pill-btn:active, .copy-pill-btn.is-pressed,
+.angle-mode-pill:active, .angle-mode-pill.is-pressed,
+.format-badge:active, .format-badge.is-pressed {
+    transform: scale(0.95);
+}
+
+.btn::after, .gate-btn::after, .sw-btn::after, .mem-btn::after,
+.sub-tab::after, .cat-btn::after, .quick-pct-chip::after, .stepper-btn::after,
+.btn-primary::after, .word-btn::after, .radix-row::after,
+.util-icon-btn::after, .action-icon-btn::after, .mobile-toggle::after,
+.text-btn::after, .download-action-btn::after, .primary-download-btn::after {
+    content: "";
+    position: absolute;
+    left: var(--rx, 50%);
+    top: var(--ry, 50%);
+    width: 145%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ripple-color, rgba(255, 255, 255, 0.16));
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.is-ripple-a::after {
+    animation: oneUiRippleA 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.is-ripple-b::after {
+    animation: oneUiRippleB 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes oneUiRippleA {
+    0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+
+@keyframes oneUiRippleB {
+    0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
 }

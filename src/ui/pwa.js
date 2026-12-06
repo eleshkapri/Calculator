@@ -354,33 +354,6 @@ export function initPWA() {
         showToast('🟠 Offline mode • Operating from cached data');
     });
 
-    // Prevent Pull-To-Refresh on Mobile Devices & WebViews (Main Viewport only)
-    let _touchStartY = 0;
-    document.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) {
-            _touchStartY = e.touches[0].clientY;
-        }
-    }, { passive: true });
-
-    document.addEventListener('touchmove', (e) => {
-        // NEVER block or cancel touch interactions on header, buttons, sidebar, history drawer, or modals
-        if (e.target.closest('.sidebar, .history-drawer, .modal-backdrop, .install-modal, .top-header, button, .action-icon-btn, .mobile-toggle, .active-calculator-title')) {
-            return;
-        }
-
-        if (e.touches && e.touches.length === 1) {
-            const touchY = e.touches[0].clientY;
-            const touchDiff = touchY - _touchStartY;
-            
-            // Only prevent pull-down at the very top of the main viewport to stop browser page reloads (with minimum 12px drag deadzone)
-            const mainViewport = document.querySelector('.main-viewport');
-            const isAtTop = mainViewport ? mainViewport.scrollTop <= 0 : window.scrollY <= 0;
-
-            if (isAtTop && touchDiff > 12 && !e.target.closest('input, textarea, select, canvas, button, a')) {
-                if (e.cancelable) {
-                    e.preventDefault();
-                }
-            }
-        }
-    }, { passive: false });
+    // Pull-to-refresh is natively suppressed via CSS overscroll-behavior: none/contain
+    // on html, body, .app-container, and .main-viewport without blocking touchmove listeners.
 }

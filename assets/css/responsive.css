@@ -110,7 +110,7 @@
         border-radius: 50%;
         cursor: pointer;
         color: var(--text-primary);
-        transition: var(--transition);
+        transition: var(--btn-transition);
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
         pointer-events: auto;
@@ -120,7 +120,8 @@
         pointer-events: none;
     }
 
-    .mobile-toggle:active {
+    .mobile-toggle:active,
+    .mobile-toggle.is-pressed {
         background: var(--bg-surface-hover);
         transform: scale(0.92);
     }
@@ -359,11 +360,12 @@
         justify-content: center;
         box-shadow: var(--btn-num-shadow);
         border: 1px solid var(--btn-num-border);
-        transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+        transition: var(--btn-transition);
     }
 
-    .standard-keypad .btn:active {
-        transform: scale(0.95);
+    .standard-keypad .btn:active,
+    .standard-keypad .btn.is-pressed {
+        transform: scale(0.93);
     }
 
     .standard-keypad .btn-op {

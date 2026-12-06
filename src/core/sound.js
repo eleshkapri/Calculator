@@ -102,13 +102,16 @@ export const SoundFx = {
  * very first touch or click event, then removes listeners to prevent overhead.
  */
 export function initSoundAutoUnlock() {
+    if (!SoundFx.enabled) return;
     function _onFirstInteraction() {
-        SoundFx.unlockAudio();
+        if (SoundFx.enabled) {
+            SoundFx.unlockAudio();
+        }
         document.removeEventListener('touchstart', _onFirstInteraction, true);
         document.removeEventListener('touchend', _onFirstInteraction, true);
         document.removeEventListener('click', _onFirstInteraction, true);
     }
-    document.addEventListener('touchstart', _onFirstInteraction, true);
-    document.addEventListener('touchend', _onFirstInteraction, true);
+    document.addEventListener('touchstart', _onFirstInteraction, { capture: true, passive: true });
+    document.addEventListener('touchend', _onFirstInteraction, { capture: true, passive: true });
     document.addEventListener('click', _onFirstInteraction, true);
 }

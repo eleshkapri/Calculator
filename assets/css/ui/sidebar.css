@@ -20,7 +20,7 @@
     flex-shrink: 0;
     z-index: 120;
     overflow: hidden; /* Whole sidebar does not scroll */
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .brand {
@@ -67,12 +67,14 @@
     backdrop-filter: blur(3px);
     z-index: 110;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .sidebar-overlay.open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
 }
 

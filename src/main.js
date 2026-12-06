@@ -47,6 +47,7 @@ import { initNavigation, switchMode, openSidebar, closeSidebar, toggleSidebar, o
 import { toggleTheme } from './ui/theme.js';
 import { initKeyboard } from './ui/keyboard.js';
 import { initSidebarClock, updateSidebarClock } from './ui/clock.js';
+import { initTouchFeedback } from './ui/touchFeedback.js';
 import { PWAController, initPWA } from './ui/pwa.js';
 
 /**
@@ -207,6 +208,7 @@ window.CalVerse = CalVerse;
  * Automatically runs immediately if DOM is already parsed or on DOMContentLoaded.
  */
 function boot() {
+    try { initTouchFeedback(); } catch (e) { console.warn('TouchFeedback init error:', e); }
     try { initSidebarClock(); } catch (e) { console.error('Clock init error:', e); }
     try { initSoundAutoUnlock(); } catch (e) { console.warn('SoundFx unlock error:', e); }
     try { initNavigation(); } catch (e) { console.error('Navigation init error:', e); }

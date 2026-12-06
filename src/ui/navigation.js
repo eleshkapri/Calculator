@@ -60,7 +60,7 @@ export function openSidebar() {
     try {
         const activeNav = sidebar?.querySelector('.nav-item.active');
         if (activeNav) {
-            activeNav.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            activeNav.scrollIntoView({ block: 'nearest' });
         }
     } catch (e) {}
 }
