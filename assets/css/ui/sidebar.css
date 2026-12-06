@@ -81,13 +81,13 @@
 .logo-icon {
     width: 42px;
     height: 42px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
-    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    border-radius: 11px;
+    overflow: hidden;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.22));
 }
 
 .brand-text h2 {

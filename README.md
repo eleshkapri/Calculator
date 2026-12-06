@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://calverse-esk.vercel.app/">
-  <img src="assets/icons/favicon.svg" alt="CalVerse Pro Logo" width="84" height="84" />
+  <img src="assets/icons/icon-512.png" alt="CalVerse Pro Logo" width="88" height="88" />
 </a>
 
 <h1>CalVerse Pro</h1>
@@ -12,7 +12,7 @@
 
 <p>
   <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/Live%20App-calverse--esk.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
-  <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/Release-v7.0%20(SW%20v7.0.2)-7c3aed?style=for-the-badge" alt="Release v7.0" /></a>
+  <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/Release-v7.0%20(SW%20v7.0.6)-7c3aed?style=for-the-badge" alt="Release v7.0" /></a>
   <a href="https://calverse-esk.vercel.app/"><img src="https://img.shields.io/badge/PWA-Offline%20Ready-10b981?style=for-the-badge&logo=pwa&logoColor=white" alt="Offline PWA" /></a>
   <img src="https://img.shields.io/badge/Architecture-ES6%20OOP%20%2B%20Facade-f59e0b?style=for-the-badge&logo=javascript&logoColor=white" alt="ES6 OOP Architecture" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Runtime-0f172a?style=for-the-badge" alt="Zero Dependencies" />
@@ -44,8 +44,8 @@
 | Pillar | What CalVerse Delivers |
 | :--- | :--- |
 | **13 Specialized Engines** | Standard, Scientific, Official GATE Simulator, 2D Graphing, Financial & FX, Unit Converter, Programmer, BMI/Health, Date/Age, Time/Stopwatch, Discount/Tip, Equation Solver, and Statistics Analyzer. |
-| **Offline-First PWA (`sw.js`)** | Precaches all **58** core static assets (`calverse-v7.0.2`), serves offline cache fallbacks safely across reloads, and shows real-time status (`Offline Ready` vs `Offline Mode • Cached`) in the app footer. |
-| **Responsive Desktop & Phone UI** | Adaptive sidebar navigation drawer, upward-shifted circular phone keypad geometry, wrapped sub-tab bars without clipping, accessible modals/toasts, and dark/light theme persistence. |
+| **Offline-First PWA (`sw.js`)** | Precaches all **62** core asset entries (`calverse-v7.0.6`, including dedicated `any`, Android `maskable`, and iOS `apple-touch-icon` icons), serves offline cache fallbacks safely across reloads, and shows real-time status (`Offline Ready` vs `Offline Mode • Cached`) in the app footer. |
+| **Responsive Desktop & Phone UI** | Unified flat `+ − × =` brand emblem across site, sidebar, and PWA; adaptive sidebar drawer; full-screen rounded-rectangle keypads across mobile and desktop; instant `pointerdown` tap ripple (`src/ui/touchFeedback.js`) with fast GPU-composited transitions; wrapped sub-tabs without overlap; accessible modals/toasts; and dark/light theme persistence. |
 | **Synthesized Tactile Audio** | Zero-asset key feedback synthesized in real time via the browser's Web Audio API (`src/core/sound.js`), toggleable on demand. |
 | **Hardened Execution & State** | Central frozen `window.CalVerse` facade (`CalVerseFacade`), strict expression validation (`MathEvaluator`), XSS-escaped dynamic history/steps (`escapeHtml()`), and `localStorage` persistence. |
 
@@ -104,7 +104,7 @@ CalVerse includes a dedicated **TCS iON GATE Virtual Calculator** (`src/features
 
 ## Offline PWA & Installation
 
-CalVerse ships with a Network-First Service Worker (`sw.js`, cache `'calverse-v7.0.2'`) and W3C Web App Manifest (`manifest.json`).
+CalVerse ships with a Network-First Service Worker (`sw.js`, cache `'calverse-v7.0.6'`) and W3C Web App Manifest (`manifest.json`).
 
 | Platform | How to Install as a Standalone App |
 | :--- | :--- |
@@ -112,8 +112,12 @@ CalVerse ships with a Network-First Service Worker (`sw.js`, cache `'calverse-v7
 | **Desktop (Chrome / Edge)** | Click the install icon in the browser address bar or **Install App** $\rightarrow$ **Install Now** |
 | **iPhone / iPad (Safari)** | Tap the **Share** button $\rightarrow$ **Add to Home Screen** |
 
+### Brand Logo & App Icon Suite
+* **Unified Minimal Mark**: Matte obsidian-slate squircle featuring a 2×2 flat calculator matrix (`+`, `−`, `×`, and emerald-green `=`) designed for crisp legibility from `16×16` browser tabs to `512×512` launcher screens across [the web shell](index.html) sidebar and installed PWA packages.
+* **Multi-Platform Targets**: [`favicon.svg`](assets/icons/favicon.svg) (vector master), multi-resolution [`favicon.ico`](favicon.ico) (`16×16`–`64×64`), [`icon-192.png`](assets/icons/icon-192.png) & [`icon-512.png`](assets/icons/icon-512.png) (`purpose: "any"`), [`icon-192-maskable.png`](assets/icons/icon-192-maskable.png) & [`icon-512-maskable.png`](assets/icons/icon-512-maskable.png) (`purpose: "maskable"` Android safe-zone), and [`apple-touch-icon.png`](assets/icons/apple-touch-icon.png) (`180×180` iOS).
+
 ### Offline Capabilities
-* **Full Asset Precache**: All **58** local HTML, CSS (`23` files), JS (`27` files), manifest, and icon assets are cached on Service Worker installation.
+* **Full Asset Precache**: All **62** local cache entries (`./`, HTML, manifest, `23` CSS files, `28` JS files, and `8` favicon/PWA/maskable icon assets) are cached on Service Worker installation.
 * **Safe Offline Fallbacks**: Offline navigations fall back to cached `./index.html` / `./`; uncached external font stylesheets or live FX API requests resolve clean offline fallback `Response` objects so cached features continue operating offline without crashes.
 * **Live Connection Indicator**: The footer badge automatically updates between `Offline Ready` / `Online` and `Offline Mode • Cached` on network state changes.
 
@@ -124,11 +128,11 @@ CalVerse ships with a Network-First Service Worker (`sw.js`, cache `'calverse-v7
 ```mermaid
 flowchart TB
     UI["Shell and Views (index.html)"] --> Facade["CalVerseFacade (window.CalVerse - Object.freeze)"]
-    UILayer["UI Controllers (navigation, keyboard, theme, pwa, clock)"] --> Facade
+    UILayer["UI Controllers (navigation, keyboard, theme, pwa, clock, touchFeedback)"] --> Facade
     Facade --> UILayer
     Facade --> Engines["13 OOP Feature Engines (BaseCalculator, Standard, Scientific, GATE, Graphing, Financial, Converter, Programmer, Health, Date, Time, Discount, Equations, Statistics)"]
     Engines --> Core["Core Services (StateManager, MathEvaluator, StorageEngine, SoundFx, DOM and Format Utils)"]
-    SW["Service Worker (sw.js - 58 Precached Assets)"] -. "Offline Cache and Network Sync" .-> UI
+    SW["Service Worker (sw.js - 62 Precached Entries)"] -. "Offline Cache and Network Sync" .-> UI
 ```
 
 ### Engineering Design & Defensive Controls
@@ -156,7 +160,7 @@ flowchart TB
 </details>
 
 <details>
-<summary><strong>Project Structure (58 Precached Assets & Documentation)</strong></summary>
+<summary><strong>Project Structure (62 Precached Entries & Documentation)</strong></summary>
 
 ```text
 Calculator/
@@ -170,19 +174,22 @@ Calculator/
 │   │   │                        # modals, sidebar (7 shell stylesheets)
 │   │   ├── responsive.css       # Mobile & tablet breakpoints
 │   │   └── style.css            # Master @import entry point
-│   └── icons/                   # favicon.ico, favicon.svg, icon-192.png, icon-512.png
+│   └── icons/                   # favicon.ico, favicon.svg, apple-touch-icon.png,
+│                                # icon-192.png, icon-512.png,
+│                                # icon-192-maskable.png, icon-512-maskable.png
 ├── src/
 │   ├── core/                    # constants.js, dom.js, format.js, math.js,
 │   │                            # sound.js, state.js, storage.js
 │   ├── features/                # base.js + 13 OOP engines: standard, scientific, gate,
 │   │                            # graphing, financial, converter, programmer, health,
 │   │                            # date, time, discount, equations, statistics
-│   ├── ui/                      # clock.js, keyboard.js, navigation.js, pwa.js, theme.js
+│   ├── ui/                      # clock.js, keyboard.js, navigation.js, pwa.js,
+│   │                            # theme.js, touchFeedback.js
 │   └── main.js                  # Boot orchestrator & frozen window.CalVerse facade
 ├── favicon.ico
 ├── index.html                   # Single-page application shell
 ├── manifest.json                # W3C Web App Manifest
-├── sw.js                        # Offline-first Service Worker (calverse-v7.0.2)
+├── sw.js                        # Offline-first Service Worker (calverse-v7.0.6)
 ├── LICENSE                      # MIT License
 └── README.md
 ```
@@ -195,6 +202,10 @@ Calculator/
 
 | Version | Highlights |
 | :---: | :--- |
+| **v7.0.6** | Designed a unified minimal flat calculator tile logo (`+`, `−`, `×`, emerald `=`) across [favicon.svg](assets/icons/favicon.svg), compact multi-res [favicon.ico](favicon.ico), desktop/PWA icons (`icon-192.png`, `icon-512.png`), Android adaptive `maskable` icons, iOS `apple-touch-icon.png`, sidebar `.logo-icon`, and README hero branding. |
+| **v7.0.5** | Eliminated tap/click lag across all calculators via zero-delay `pointerdown` ripple feedback (`src/ui/touchFeedback.js`), fast GPU-composited button transitions, deferred closed-history DOM rendering, lazy `AudioContext` initialization when muted, and removal of blocking `touchmove` listeners while preserving original shapes and colors. |
+| **v7.0.4** | Resolved Time Calculator sub-tab overlap (`#subtab-time-keypad`) under other tabs and redesigned the mobile Standard keypad into a clean full-screen rounded-rectangle grid matching Scientific, Programmer, and Time. |
+| **v7.0.3** | Unified full-screen edge-to-edge mobile layouts across calculators and refined desktop/light-mode visual contrast. |
 | **v7.0.2** | Comprehensive desktop, mobile (`360px`), offline SW, and engine hardening pass: fixed `sw.js` offline fallback `Response` handling, early `beforeinstallprompt` capture, live footer online/offline indicator, mobile `.sidebar`/header `z-index` layering, `.toast.show` rendering, wrapped tab bars, `%`/`( )`/`e -> ln`/`mod`/`fact` evaluation, and DOM/facade bindings across Financial, Date, Health, Time/Stopwatch, Programmer, Converter, Equations, and Statistics. |
 | **v7.0.1** | Updated **GATE Virtual Calculator** to match official TCS iON `oscZenoedited.js` behavior (postfix unary rules, `logᵧx`, `ʸ√x` negative odd roots, `Exp`, `mod`, exam `%`, Lanczos Gamma factorials, dual layout & exam guidelines). |
 | **v7.0** | Added **GATE Virtual Calculator**, Scientific **Ceiling (`ceil`) / Floor (`floor`) / Decimal (`frac`) / Round / Modulo** operations, and circular mobile phone ergonomics. |
