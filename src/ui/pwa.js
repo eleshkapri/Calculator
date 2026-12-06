@@ -275,7 +275,11 @@ export function initPWA() {
                         }
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller && navigator.onLine) {
                             newWorker.postMessage({ type: 'SKIP_WAITING' });
-                            showToast('🚀 CalVerse updated to latest version!');
+                            showToast(
+                                isStandaloneMode()
+                                    ? '🚀 CalVerse updated! Re-add shortcut if home icon stays cached.'
+                                    : '🚀 CalVerse updated to latest version!'
+                            );
                             setTimeout(() => {
                                 if (!_isReloading) {
                                     _isReloading = true;
