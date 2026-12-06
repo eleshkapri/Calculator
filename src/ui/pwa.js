@@ -253,8 +253,14 @@ export function initPWA() {
             }
         });
 
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             updateFooterConnectivityStatus();
+
+            // Activate any waiting update left over from a previous session immediately
+            if (reg.waiting && navigator.serviceWorker.controller && navigator.onLine) {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+
             if (navigator.onLine) {
                 reg.update().catch(() => {});
             }
@@ -268,6 +274,7 @@ export function initPWA() {
                             updateFooterConnectivityStatus();
                         }
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller && navigator.onLine) {
+                            newWorker.postMessage({ type: 'SKIP_WAITING' });
                             showToast('🚀 CalVerse updated to latest version!');
                             setTimeout(() => {
                                 if (!_isReloading) {

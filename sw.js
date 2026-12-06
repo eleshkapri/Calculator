@@ -1,5 +1,5 @@
 // Service Worker for CalVerse Pro — Network-First for Fast Sync
-const CACHE_NAME = 'calverse-v7.0.6';
+const CACHE_NAME = 'calverse-v7.0.7';
 
 // Core static assets required for complete offline operation
 const PRECACHE_ASSETS = [
@@ -83,6 +83,13 @@ self.addEventListener('install', (event) => {
       );
     })
   );
+});
+
+// Allow already-installed client windows to promote waiting workers immediately
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // Activate: Delete ALL old caches and claim all open tabs immediately
@@ -186,4 +193,11 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+// Allow already-installed client windows to promote waiting workers immediately
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
