@@ -313,7 +313,7 @@ export class GraphingCalculator extends BaseCalculator {
 
         // 3. Curves (only those explicitly plotted by user)
         const [fn1Str, fn2Str] = this.plottedFns;
-        if (fn1Str) this.plotCurve(fn1Str, '#3b82f6', w);
+        if (fn1Str) this.plotCurve(fn1Str, '#22c55e', w);
         if (fn2Str) this.plotCurve(fn2Str, '#f43f5e', w);
 
         this.ctx.restore();

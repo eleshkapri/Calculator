@@ -56,10 +56,10 @@ export function applyTheme(themeName) {
     if (headerThemeIcon) headerThemeIcon.textContent = isLight ? '🌙' : '☀️';
     if (themeText) themeText.textContent = isLight ? 'Dark Mode' : 'Light Mode';
     
-    // Sync mobile browser status bar tint color
+    // Sync mobile browser & installed PWA title/status bar tint color with CalVerse logo surfaces
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-        themeMeta.setAttribute('content', isLight ? '#f1f5f9' : '#0a0e17');
+        themeMeta.setAttribute('content', isLight ? '#ffffff' : '#131c31');
     }
 
     // Persist user theme choice for subsequent sessions
@@ -68,7 +68,10 @@ export function applyTheme(themeName) {
     // Redraw canvas graphs and statistical diagrams to match theme contrast
     try {
         if (state.currentMode === 'graphing' && typeof GraphEngine !== 'undefined' && GraphEngine.render) GraphEngine.render();
-        if (state.currentMode === 'statistics' && typeof StatisticsEngine !== 'undefined' && StatisticsEngine.calculateStats) StatisticsEngine.calculateStats();
+        if (state.currentMode === 'statistics' && typeof StatisticsEngine !== 'undefined' && StatisticsEngine.lastData) {
+            const d = StatisticsEngine.lastData;
+            StatisticsEngine.renderChart(d.nums, d.mean, d.median, d.q1, d.q3, d.min, d.max, d.iqr);
+        }
     } catch (err) {}
 }
 

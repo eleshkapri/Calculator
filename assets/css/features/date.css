@@ -21,7 +21,7 @@
     font-family: var(--font-heading);
     font-size: 1.6rem;
     font-weight: 800;
-    color: #2563eb;
+    color: var(--accent-text);
     margin-bottom: 6px;
 }
 
@@ -43,13 +43,13 @@
     font-size: 3.2rem;
     font-weight: 800;
     letter-spacing: -1px;
-    color: #2563eb;
+    color: var(--accent-text);
     margin-bottom: 24px;
 }
 
 body.dark-theme .stopwatch-display {
-    color: #38bdf8;
-    text-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    color: var(--accent-text);
+    text-shadow: 0 0 20px rgba(34, 197, 94, 0.28);
 }
 
 .stopwatch-controls {
@@ -73,9 +73,9 @@ body.dark-theme .stopwatch-display {
 }
 
 .btn-start {
-    background: linear-gradient(135deg, #10b981, #059669);
+    background: var(--accent-primary-gradient);
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    box-shadow: 0 4px 14px var(--accent-primary-shadow);
 }
 
 .btn-start.running {

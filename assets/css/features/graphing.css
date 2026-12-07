@@ -84,7 +84,7 @@
     border-radius: 50%;
 }
 
-.color-1 { background-color: #3b82f6; }
+.color-1 { background-color: #22c55e; }
 .color-2 { background-color: #f43f5e; }
 
 .presets-grid {
@@ -108,8 +108,8 @@
 
 .preset-pill:hover {
     background-color: var(--bg-surface-hover);
-    color: #2563eb;
-    border-color: rgba(37, 99, 235, 0.4);
+    color: var(--accent-text);
+    border-color: var(--accent-primary-border);
 }
 
 .graph-nav-buttons {

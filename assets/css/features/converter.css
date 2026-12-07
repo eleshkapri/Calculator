@@ -42,10 +42,10 @@
 }
 
 .cat-btn.active {
-    background: linear-gradient(135deg, #ec4899, #be185d);
+    background: var(--accent-primary-gradient);
     color: #ffffff;
     border-color: transparent;
-    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+    box-shadow: 0 4px 12px var(--accent-primary-shadow);
 }
 
 .converter-grid {
@@ -76,7 +76,7 @@
 }
 
 .convert-input:focus {
-    border-color: #ec4899;
+    border-color: var(--border-focus);
 }
 
 .unit-dropdown {
@@ -109,7 +109,7 @@
 }
 
 .swap-btn:hover {
-    background: linear-gradient(135deg, #ec4899, #be185d);
+    background: var(--accent-primary-gradient);
     color: #ffffff;
     border-color: transparent;
     transform: rotate(180deg);
@@ -119,14 +119,10 @@
     text-align: center;
     font-family: var(--font-mono);
     font-size: 0.9rem;
-    color: #db2777;
+    color: var(--accent-text);
     background-color: var(--bg-input);
     padding: 10px;
     border-radius: var(--radius-sm);
     margin-bottom: 20px;
     border: 1px solid var(--border-subtle);
-}
-
-body.dark-theme .conversion-formula {
-    color: #f472b6;
 }

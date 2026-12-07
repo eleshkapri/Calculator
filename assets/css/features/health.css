@@ -27,9 +27,14 @@
 }
 
 .unit-pill.active {
-    background: linear-gradient(135deg, #65a30d, #4d7c0f);
+    background: var(--accent-primary-gradient);
     color: #ffffff;
     border-color: transparent;
+    box-shadow: 0 4px 12px var(--accent-primary-shadow);
+}
+
+.radio-buttons input[type="radio"] {
+    accent-color: var(--accent-primary);
 }
 
 .radio-buttons {
@@ -70,7 +75,7 @@
     font-family: var(--font-heading);
     font-size: 3rem;
     font-weight: 800;
-    color: #10b981;
+    color: var(--accent-text);
     line-height: 1.1;
     margin: 8px 0;
 }

@@ -10,65 +10,77 @@
 
 :root {
     color-scheme: dark;
-    /* Color Palette - Vibrant Dark Obsidian Theme (Default) */
-    --bg-base: #0a0e17;
-    --bg-surface: #111827;
-    --bg-surface-elevated: #1a2234;
-    --bg-surface-hover: #222d42;
-    --bg-input: #0c121e;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-highlight: rgba(255, 255, 255, 0.14);
-    --border-focus: #3b82f6;
+    /* Color Palette - Matched to CalVerse Logo (#090e1a, #131c31, #1e293b, #22c55e, #16a34a) */
+    --bg-base: #090e1a;
+    --bg-surface: #131c31;
+    --bg-surface-elevated: #1e293b;
+    --bg-surface-hover: #273549;
+    --bg-input: #0b1120;
+    --border-subtle: rgba(248, 250, 252, 0.08);
+    --border-highlight: rgba(248, 250, 252, 0.16);
+    --border-focus: #22c55e;
 
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
     --text-muted: #64748b;
 
-    /* Category Accent Palette */
-    --accent-primary: #2563eb;
-    --accent-primary-light: #60a5fa;
-    --accent-std: #38bdf8;       /* Electric Sky */
-    --accent-sci: #a855f7;       /* Neon Purple */
-    --accent-graph: #10b981;     /* Emerald */
-    --accent-fin: #f59e0b;       /* Warm Amber */
-    --accent-conv: #ec4899;      /* Hot Pink */
-    --accent-prog: #06b6d4;      /* Cyan */
-    --accent-health: #84cc16;    /* Lime Mint */
-    --accent-date: #6366f1;      /* Indigo */
-    --accent-time: #06b6d4;      /* Teal */
-    --accent-disc: #f43f5e;      /* Rose */
-    --accent-eq: #8b5cf6;        /* Violet */
-    --accent-stats: #38bdf8;     /* Cyan Blue */
+    /* Primary Brand Tokens (Logo Green & Deep Slate) */
+    --accent-primary: #22c55e;
+    --accent-primary-strong: #16a34a;
+    --accent-primary-deep: #15803d;
+    --accent-primary-light: #4ade80;
+    --accent-text: #4ade80;
+    --accent-primary-gradient: linear-gradient(135deg, #22c55e, #16a34a);
+    --accent-primary-gradient-hover: linear-gradient(135deg, #16a34a, #15803d);
+    --accent-primary-soft: rgba(34, 197, 94, 0.14);
+    --accent-primary-softer: rgba(34, 197, 94, 0.06);
+    --accent-primary-border: rgba(34, 197, 94, 0.34);
+    --accent-primary-shadow: rgba(34, 197, 94, 0.35);
+    --accent-primary-shadow-strong: rgba(34, 197, 94, 0.52);
 
-    /* Keypad Colors - Dark Theme */
-    --btn-num-bg: #182232;
-    --btn-num-hover: #222f44;
-    --btn-num-text: #ffffff;
-    --btn-num-border: rgba(255, 255, 255, 0.08);
+    /* Category Accent Palette */
+    --accent-std: #4ade80;       /* Brand Emerald */
+    --accent-sci: #22c55e;       /* Brand Green */
+    --accent-graph: #22c55e;     /* Emerald Green */
+    --accent-fin: #f59e0b;       /* Warm Amber */
+    --accent-conv: #22c55e;      /* Brand Green */
+    --accent-prog: #22c55e;      /* Brand Green */
+    --accent-health: #22c55e;    /* Brand Green */
+    --accent-date: #22c55e;      /* Brand Green */
+    --accent-time: #38bdf8;      /* Crisp Sky */
+    --accent-disc: #22c55e;      /* Brand Green */
+    --accent-eq: #22c55e;        /* Brand Green */
+    --accent-stats: #4ade80;     /* Emerald */
+
+    /* Keypad Colors - Dark Theme (Logo Matrix Tiles #1e293b + #f8fafc + #22c55e) */
+    --btn-num-bg: #1e293b;
+    --btn-num-hover: #283548;
+    --btn-num-text: #f8fafc;
+    --btn-num-border: rgba(248, 250, 252, 0.08);
     --btn-num-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 
-    --btn-op-bg: #182232;
-    --btn-op-hover: #222f44;
-    --btn-op-text: #4ade80;       /* Vibrant Emerald Green */
-    --btn-op-border: rgba(74, 222, 128, 0.18);
+    --btn-op-bg: #172638;
+    --btn-op-hover: #1f3349;
+    --btn-op-text: #4ade80;       /* Brand Green */
+    --btn-op-border: rgba(34, 197, 94, 0.24);
 
-    --btn-fn-bg: #182232;
-    --btn-fn-hover: #222f44;
-    --btn-fn-text: #f87171;       /* Coral Red */
-    --btn-fn-border: rgba(248, 113, 113, 0.2);
+    --btn-fn-bg: #1e293b;
+    --btn-fn-hover: #283548;
+    --btn-fn-text: #f87171;       /* Coral Red Clear */
+    --btn-fn-border: rgba(248, 113, 113, 0.22);
 
-    --btn-sci-bg: #151d2c;
-    --btn-sci-hover: #202c40;
-    --btn-sci-text: #93c5fd;
-    --btn-sci-border: rgba(147, 197, 253, 0.12);
+    --btn-sci-bg: #172133;
+    --btn-sci-hover: #223049;
+    --btn-sci-text: #e2e8f0;
+    --btn-sci-border: rgba(248, 250, 252, 0.10);
 
-    --btn-hex-bg: #121e2e;
-    --btn-hex-text: #38bdf8;
-    --btn-hex-border: rgba(56, 189, 248, 0.15);
+    --btn-hex-bg: #152536;
+    --btn-hex-text: #4ade80;
+    --btn-hex-border: rgba(34, 197, 94, 0.25);
 
-    --btn-bit-bg: #181e33;
-    --btn-bit-text: #a78bfa;
-    --btn-bit-border: rgba(167, 139, 250, 0.15);
+    --btn-bit-bg: #182336;
+    --btn-bit-text: #a7f3d0;
+    --btn-bit-border: rgba(34, 197, 94, 0.18);
 
     --btn-equals-bg: linear-gradient(135deg, #22c55e, #16a34a);
     --btn-equals-hover: linear-gradient(135deg, #16a34a, #15803d);
@@ -127,22 +139,36 @@ body.light-theme {
     --bg-input: #f8fafc;
     --border-subtle: #e2e8f0;
     --border-highlight: #cbd5e1;
-    --border-focus: #2563eb;
+    --border-focus: #16a34a;
 
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #94a3b8;
 
-    --btn-num-bg: #f4f7fb;
+    --accent-primary: #16a34a;
+    --accent-primary-strong: #15803d;
+    --accent-primary-deep: #166534;
+    --accent-primary-light: #16a34a;
+    --accent-text: #15803d;
+    --accent-std: #15803d;
+    --accent-primary-gradient: linear-gradient(135deg, #22c55e, #16a34a);
+    --accent-primary-gradient-hover: linear-gradient(135deg, #16a34a, #15803d);
+    --accent-primary-soft: rgba(22, 163, 74, 0.11);
+    --accent-primary-softer: rgba(22, 163, 74, 0.05);
+    --accent-primary-border: rgba(22, 163, 74, 0.30);
+    --accent-primary-shadow: rgba(22, 163, 74, 0.30);
+    --accent-primary-shadow-strong: rgba(22, 163, 74, 0.45);
+
+    --btn-num-bg: #f1f5f9;
     --btn-num-hover: #e2e8f0;
-    --btn-num-text: #1e3a5f;
+    --btn-num-text: #1e293b;
     --btn-num-border: rgba(15, 23, 42, 0.09);
     --btn-num-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 
-    --btn-op-bg: #eef5f0;
-    --btn-op-hover: #dcece0;
-    --btn-op-text: #2e7d32;       /* Crisp Emerald Operator */
-    --btn-op-border: rgba(46, 125, 50, 0.22);
+    --btn-op-bg: #ecfdf5;
+    --btn-op-hover: #d1fae5;
+    --btn-op-text: #15803d;       /* Crisp Brand Green Operator */
+    --btn-op-border: rgba(22, 163, 74, 0.24);
 
     --btn-fn-bg: #fdf2f2;
     --btn-fn-hover: #fbe4e4;
@@ -150,20 +176,20 @@ body.light-theme {
     --btn-fn-border: rgba(220, 38, 38, 0.18);
 
     --btn-sci-bg: #f8fafc;
-    --btn-sci-hover: #edf2f7;
-    --btn-sci-text: #334155;
-    --btn-sci-border: rgba(15, 23, 42, 0.1);
+    --btn-sci-hover: #e2e8f0;
+    --btn-sci-text: #1e293b;
+    --btn-sci-border: rgba(15, 23, 42, 0.10);
 
-    --btn-hex-bg: #eff6ff;
-    --btn-hex-text: #0284c7;
-    --btn-hex-border: #bfdbfe;
+    --btn-hex-bg: #f0fdf4;
+    --btn-hex-text: #15803d;
+    --btn-hex-border: #bbf7d0;
 
-    --btn-bit-bg: #faf5ff;
-    --btn-bit-text: #7c3aed;
-    --btn-bit-border: #e9d5ff;
+    --btn-bit-bg: #f8fafc;
+    --btn-bit-text: #0f766e;
+    --btn-bit-border: #cbd5e1;
 
-    --btn-equals-bg: linear-gradient(135deg, #22c55e, #15803d);
-    --btn-equals-hover: linear-gradient(135deg, #16a34a, #166534);
+    --btn-equals-bg: linear-gradient(135deg, #22c55e, #16a34a);
+    --btn-equals-hover: linear-gradient(135deg, #16a34a, #15803d);
     --btn-equals-text: #ffffff;
 
     --ripple-color: rgba(15, 23, 42, 0.10);

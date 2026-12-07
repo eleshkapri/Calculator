@@ -327,7 +327,7 @@
     }
 
     #view-standard .calc-utility-bar .util-backspace-btn {
-        color: var(--accent-std, #38bdf8);
+        color: var(--accent-text, #4ade80);
     }
 
     /* Standard Keypad: Rounded-Rectangle Grid Matching Scientific, Programmer & Time */

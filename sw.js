@@ -1,5 +1,5 @@
 // Service Worker for CalVerse Pro — Network-First for Fast Sync
-const CACHE_NAME = 'calverse-v7.1.0';
+const CACHE_NAME = 'calverse-v7.2.0';
 
 // Core static assets required for complete offline operation
 const PRECACHE_ASSETS = [

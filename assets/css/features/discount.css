@@ -39,15 +39,15 @@
 }
 
 .quick-pct-chip:hover, .quick-pct-chip.active {
-    background: #2563eb;
+    background: var(--accent-primary-strong);
     color: #ffffff;
-    border-color: #2563eb;
+    border-color: var(--accent-primary);
 }
 
 .discount-result-card {
     margin-top: 20px;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.08));
-    border: 1px solid rgba(37, 99, 235, 0.25);
+    background: linear-gradient(135deg, var(--accent-primary-soft), var(--accent-primary-softer));
+    border: 1px solid var(--accent-primary-border);
     border-radius: var(--radius-lg);
     padding: 20px;
 }
@@ -76,8 +76,8 @@
 
 .savings-tag {
     display: inline-block;
-    background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
+    background: var(--accent-primary-soft);
+    color: var(--accent-text);
     font-size: 0.85rem;
     font-weight: 700;
     padding: 4px 12px;
@@ -104,10 +104,9 @@
     font-family: var(--font-mono);
 }
 
-.text-green { color: #10b981 !important; }
+.text-green { color: var(--accent-text) !important; }
 .text-amber { color: #f59e0b !important; }
-.text-primary-accent { color: #2563eb !important; }
-body.dark-theme .text-primary-accent { color: #60a5fa !important; }
+.text-primary-accent { color: var(--accent-text) !important; }
 
 .badge-optional {
     font-size: 0.68rem;
@@ -136,7 +135,7 @@ body.dark-theme .text-primary-accent { color: #60a5fa !important; }
 }
 
 .stepper-btn:hover {
-    background: #2563eb;
+    background: var(--accent-primary-strong);
     color: #ffffff;
 }
 
@@ -197,9 +196,9 @@ body.dark-theme .text-primary-accent { color: #60a5fa !important; }
 }
 
 .copy-pill-btn {
-    background: rgba(37, 99, 235, 0.12);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-    color: #2563eb;
+    background: var(--accent-primary-soft);
+    border: 1px solid var(--accent-primary-border);
+    color: var(--accent-text);
     padding: 6px 12px;
     border-radius: var(--radius-full);
     font-size: 0.75rem;
@@ -208,12 +207,8 @@ body.dark-theme .text-primary-accent { color: #60a5fa !important; }
     transition: var(--transition);
 }
 
-body.dark-theme .copy-pill-btn {
-    color: #60a5fa;
-}
-
 .copy-pill-btn:hover {
-    background: #2563eb;
+    background: var(--accent-primary-strong);
     color: white;
 }
 

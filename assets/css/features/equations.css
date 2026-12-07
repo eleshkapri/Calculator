@@ -19,8 +19,8 @@
 }
 
 .equation-banner {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(99, 102, 241, 0.06));
-    border: 1px solid rgba(37, 99, 235, 0.25);
+    background: linear-gradient(135deg, var(--accent-primary-soft), var(--accent-primary-softer));
+    border: 1px solid var(--accent-primary-border);
     border-radius: var(--radius-md);
     padding: 14px 18px;
     display: flex;
@@ -41,12 +41,8 @@
     font-family: var(--font-mono);
     font-size: 1.1rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--accent-text);
     letter-spacing: 0.5px;
-}
-
-body.dark-theme .eq-formula {
-    color: #60a5fa;
 }
 
 .eq-coeff {
@@ -108,9 +104,9 @@ body.dark-theme .eq-coeff {
 }
 
 .coeff-item input:focus {
-    border-color: #2563eb;
+    border-color: var(--border-focus);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 0 0 2px var(--accent-primary-soft);
 }
 
 .coeff-separator {
@@ -148,12 +144,8 @@ body.dark-theme .eq-coeff {
     font-family: var(--font-mono);
     font-size: 1.1rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--accent-text);
     letter-spacing: 0.3px;
-}
-
-body.dark-theme .live-eq-text {
-    color: #60a5fa;
 }
 
 /* Solution / Roots Card */
@@ -172,8 +164,8 @@ body.dark-theme .live-eq-text {
 
 .root-box {
     flex: 1;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(37, 99, 235, 0.02));
-    border: 1px solid rgba(37, 99, 235, 0.2);
+    background: linear-gradient(135deg, var(--accent-primary-soft), var(--accent-primary-softer));
+    border: 1px solid var(--accent-primary-border);
     border-radius: var(--radius-md);
     padding: 14px 12px;
     text-align: center;
@@ -190,13 +182,9 @@ body.dark-theme .live-eq-text {
 .root-val {
     font-size: 1.5rem;
     font-weight: 800;
-    color: #2563eb;
+    color: var(--accent-text);
     font-family: var(--font-mono);
     margin-top: 4px;
-}
-
-body.dark-theme .root-val {
-    color: #60a5fa;
 }
 
 /* Steps Box */
@@ -224,17 +212,13 @@ body.dark-theme .root-val {
     padding: 6px 10px;
     background: var(--bg-surface);
     border-radius: var(--radius-sm);
-    border-left: 3px solid rgba(37, 99, 235, 0.4);
+    border-left: 3px solid var(--accent-primary-border);
 }
 
 .step-line .step-num {
     font-weight: 800;
-    color: var(--accent-primary);
+    color: var(--accent-text);
     margin-right: 4px;
-}
-
-body.dark-theme .step-line .step-num {
-    color: var(--accent-primary-light);
 }
 
 .system-inputs-grid {
@@ -257,13 +241,9 @@ body.dark-theme .step-line .step-num {
 .eq-tag {
     font-size: 0.8rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--accent-text);
     width: 42px;
     flex-shrink: 0;
-}
-
-body.dark-theme .eq-tag {
-    color: #60a5fa;
 }
 
 .system-row input {
@@ -336,7 +316,7 @@ body.dark-theme .eq-tag {
     padding: 10px 14px;
     font-size: 1.4rem;
     font-weight: 800;
-    color: #2563eb;
+    color: var(--accent-text);
     cursor: pointer;
     font-family: var(--font-mono);
 }

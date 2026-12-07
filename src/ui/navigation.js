@@ -156,6 +156,12 @@ export function initNavigation() {
         sidebarOverlay.addEventListener('click', closeSidebar);
     }
 
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            closeSidebar();
+        }
+    });
+
     // Sidebar navigation items
     navItems.forEach(item => {
         item.addEventListener('click', () => {

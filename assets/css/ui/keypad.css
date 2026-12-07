@@ -130,10 +130,10 @@
 }
 
 .btn-2nd.active {
-    background: var(--accent-primary) !important;
+    background: var(--accent-primary-strong) !important;
     color: #ffffff !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 0 10px var(--accent-primary-shadow);
 }
 
 .time-unit-keypad {
@@ -287,12 +287,12 @@
     color: var(--btn-equals-text);
     font-size: 1.25rem;
     border: none;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 4px 14px var(--accent-primary-shadow);
 }
 
 .btn-equals:hover {
     background: var(--btn-equals-hover);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+    box-shadow: 0 6px 18px var(--accent-primary-shadow-strong);
     transform: translateY(-1px);
 }
 
