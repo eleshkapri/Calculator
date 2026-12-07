@@ -25,8 +25,7 @@
         width: 280px;
         box-shadow: var(--shadow-lg);
         overflow: hidden; /* Whole sidebar stays fixed - does not scroll */
-        padding: 16px 14px;
-        padding-bottom: max(16px, env(safe-area-inset-bottom, 12px));
+        padding: max(16px, env(safe-area-inset-top, 16px)) 14px max(16px, env(safe-area-inset-bottom, 12px)) 14px;
     }
     .sidebar.open { transform: translateX(280px); }
     .sidebar-close-btn { display: flex; }
@@ -86,12 +85,12 @@
     }
 
     .top-header {
-        padding: 8px 14px;
-        height: 52px;
-        min-height: 52px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px 14px;
+        height: calc(52px + env(safe-area-inset-top, 0px));
+        min-height: calc(52px + env(safe-area-inset-top, 0px));
         gap: 10px;
         border-bottom: 1px solid var(--border-subtle);
-        background-color: var(--bg-base);
+        background-color: var(--bg-surface);
         flex-shrink: 0;
         z-index: 50;
         position: relative;
@@ -712,7 +711,7 @@
 
     /* Sleek, compact mobile footer */
     .app-footer {
-        padding: 6px 12px 8px 12px;
+        padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
         flex-shrink: 0;
         border-top: 1px solid var(--border-subtle);
         background-color: var(--bg-surface);
@@ -889,7 +888,7 @@
         border-radius: 24px 24px 0 0;
         max-height: 82vh;
         overflow-y: auto;
-        padding-bottom: 24px;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
         transform: translateY(100%);
         transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);

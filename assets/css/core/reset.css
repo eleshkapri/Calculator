@@ -17,6 +17,7 @@
 
 html {
     overscroll-behavior: none;
+    background-color: var(--bg-base);
 }
 
 button:focus {
